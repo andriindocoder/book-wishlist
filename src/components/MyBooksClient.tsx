@@ -182,12 +182,12 @@ export function MyBooksClient({ locale, dict }: MyBooksClientProps) {
       <div
         role="group"
         aria-label={dict.nav.myBooks}
-        className="flex items-center gap-2 overflow-x-auto pb-0.5"
+        className="flex items-center gap-2 overflow-x-auto py-0.5"
       >
         <button
           type="button"
           onClick={() => setStatusFilter("all")}
-          className={`min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-medium border whitespace-nowrap transition-colors ${
+          className={`px-3 py-1.5 rounded-full text-xs font-medium border whitespace-nowrap transition-colors ${
             statusFilter === "all"
               ? "bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary border-transparent"
               : "bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant border-light-outline-variant dark:border-dark-outline-variant"
@@ -204,14 +204,13 @@ export function MyBooksClient({ locale, dict }: MyBooksClientProps) {
               onClick={() =>
                 setStatusFilter((prev) => (prev === status ? "all" : status))
               }
-              className={`min-h-[36px] rounded-full transition-opacity ${
-                selected ? "ring-2 ring-light-primary dark:ring-dark-primary ring-offset-1 ring-offset-light-surface dark:ring-offset-dark-surface" : "opacity-85 hover:opacity-100"
-              }`}
+              className="rounded-full shrink-0 transition-opacity hover:opacity-95"
             >
               <StatusTag
                 status={status}
                 label={dict.books.tabs[status]}
                 size="md"
+                selected={selected}
               />
             </button>
           );

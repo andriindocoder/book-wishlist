@@ -236,13 +236,16 @@ export function BookDetailClient({
                 key={s}
                 type="button"
                 onClick={() => handleStatusChange(s)}
-                className={`min-h-[38px] rounded-full transition-all ${
-                  selected
-                    ? "ring-2 ring-light-primary dark:ring-dark-primary ring-offset-2 ring-offset-light-surface dark:ring-offset-dark-surface"
-                    : "opacity-65 hover:opacity-100"
+                className={`rounded-full transition-opacity ${
+                  selected ? "opacity-100" : "opacity-70 hover:opacity-100"
                 }`}
               >
-                <StatusTag status={s} label={dict.books.tabs[s]} size="md" />
+                <StatusTag
+                  status={s}
+                  label={dict.books.tabs[s]}
+                  size="md"
+                  selected={selected}
+                />
               </button>
             );
           })}
