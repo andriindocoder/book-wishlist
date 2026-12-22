@@ -33,3 +33,11 @@ export interface OpenLibrarySearchItem {
   isbn: string;
   firstPublishYear?: number;
 }
+
+export interface OnlineStore {
+  id: string;
+  name: string;
+  searchUrlTemplate: string;
+  order: number;
+  updatedAt: string;
+}

@@ -12,17 +12,17 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import {
+  buildStoreSearchUrl,
   formatIdr,
-  getGramediaUrl,
-  getTokopediaUrl,
   statusLabel,
   todayDateString,
 } from "../storage";
 import { Palette, type ThemeColors } from "../theme";
-import type { AppLocale, Book, BookLanguage, BookStatus } from "../types";
+import type { AppLocale, Book, BookLanguage, BookStatus, OnlineStore } from "../types";
 
 interface Props {
   book: Book;
+  stores: OnlineStore[];
   theme: ThemeColors;
   lang: AppLocale;
   onBack: () => void;
@@ -34,6 +34,7 @@ const STATUSES: BookStatus[] = ["want_to_buy", "want_to_read", "done"];
 
 export function BookDetailScreen({
   book,
+  stores,
   theme,
   lang,
   onBack,
@@ -199,26 +200,45 @@ export function BookDetailScreen({
           </View>
         ) : null}
 
-        {/* Gramedia & Tokopedia */}
-        <Pressable
-          onPress={() => Linking.openURL(getGramediaUrl(book.title))}
-          style={[styles.primaryBtn, { backgroundColor: theme.primary }]}
-        >
-          <Text style={{ color: theme.onPrimary, fontWeight: "700", fontSize: 15 }}>
-            {lang === "id" ? "Cek di Gramedia" : "Check on Gramedia"}
-          </Text>
-          <Ionicons name="open-outline" size={16} color={theme.onPrimary} />
-        </Pressable>
-
-        <Pressable
-          onPress={() => Linking.openURL(getTokopediaUrl(book.title))}
-          style={[styles.secondaryBtn, { backgroundColor: theme.card, borderColor: theme.border }]}
-        >
-          <Text style={{ color: theme.text, fontWeight: "600", fontSize: 14 }}>
-            {lang === "id" ? "Tidak ada? Cek Tokopedia" : "Not there? Check Tokopedia"}
-          </Text>
-          <Ionicons name="open-outline" size={15} color={theme.text} />
-        </Pressable>
+        {/* Dynamic Online Store Search Buttons */}
+        {stores.map((storeItem, index) => {
+          const url = buildStoreSearchUrl(storeItem.searchUrlTemplate, book.title);
+          const isPrimary = index === 0;
+          const label =
+            storeItem.id === "tokopedia" && index > 0
+              ? lang === "id"
+                ? "Tidak ada? Cek Tokopedia"
+                : "Not there? Check Tokopedia"
+              : lang === "id"
+                ? `Cek di ${storeItem.name}`
+                : `Check on ${storeItem.name}`;
+          return (
+            <Pressable
+              key={storeItem.id}
+              onPress={() => Linking.openURL(url)}
+              style={
+                isPrimary
+                  ? [styles.primaryBtn, { backgroundColor: theme.primary }]
+                  : [styles.secondaryBtn, { backgroundColor: theme.card, borderColor: theme.border }]
+              }
+            >
+              <Text
+                style={{
+                  color: isPrimary ? theme.onPrimary : theme.text,
+                  fontWeight: isPrimary ? "700" : "600",
+                  fontSize: isPrimary ? 15 : 14,
+                }}
+              >
+                {label}
+              </Text>
+              <Ionicons
+                name="open-outline"
+                size={isPrimary ? 16 : 15}
+                color={isPrimary ? theme.onPrimary : theme.text}
+              />
+            </Pressable>
+          );
+        })}
 
         {/* Stars & Review for Read books */}
         {book.status === "done" && (

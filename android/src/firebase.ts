@@ -22,7 +22,7 @@ import {
 } from "firebase/firestore";
 import * as Linking from "expo-linking";
 import * as WebBrowser from "expo-web-browser";
-import type { Book } from "./types";
+import type { Book, OnlineStore } from "./types";
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -151,4 +151,24 @@ export async function upsertFirestoreBook(uid: string, book: Book): Promise<void
 export async function deleteFirestoreBook(uid: string, bookId: string): Promise<void> {
   const docRef = doc(db, "users", uid, "books", bookId);
   await deleteDoc(docRef);
+}
+
+export async function fetchFirestoreStores(): Promise<OnlineStore[]> {
+  const colRef = collection(db, "stores");
+  const q = query(colRef, orderBy("order", "asc"));
+  const snap = await getDocs(q);
+  const items: OnlineStore[] = [];
+  snap.forEach((docSnap) => {
+    const d = docSnap.data();
+    if (typeof d.name === "string" && typeof d.searchUrlTemplate === "string") {
+      items.push({
+        id: docSnap.id,
+        name: d.name,
+        searchUrlTemplate: d.searchUrlTemplate,
+        order: typeof d.order === "number" ? d.order : 0,
+        updatedAt: typeof d.updatedAt === "string" ? d.updatedAt : "",
+      });
+    }
+  });
+  return items;
 }

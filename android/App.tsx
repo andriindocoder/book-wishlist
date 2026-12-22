@@ -6,6 +6,7 @@ import {
   auth,
   deleteFirestoreBook,
   fetchFirestoreBooks,
+  fetchFirestoreStores,
   loginWithGoogle,
   onAuthStateChanged,
   signOutUser,
@@ -14,15 +15,18 @@ import {
 } from "./src/firebase";
 import {
   clearGuestBooks,
+  DEFAULT_ONLINE_STORES,
   loadBooks,
+  loadLocalStores,
   loadPrefs,
   nextStatus,
   saveBooks,
+  saveLocalStores,
   savePrefs,
   todayDateString,
 } from "./src/storage";
 import { DarkTheme, LightTheme, Palette } from "./src/theme";
-import type { AppLocale, Book } from "./src/types";
+import type { AppLocale, Book, OnlineStore } from "./src/types";
 import { MyBooksScreen } from "./src/screens/MyBooksScreen";
 import { AddBookScreen } from "./src/screens/AddBookScreen";
 import { BookDetailScreen } from "./src/screens/BookDetailScreen";
@@ -34,6 +38,7 @@ type Screen =
 
 export default function App() {
   const [books, setBooks] = useState<Book[]>([]);
+  const [stores, setStores] = useState<OnlineStore[]>(DEFAULT_ONLINE_STORES);
   const [user, setUser] = useState<User | null>(null);
   const [syncing, setSyncing] = useState(false);
   const [dark, setDark] = useState(false);
@@ -49,6 +54,17 @@ export default function App() {
       setDark(prefs.dark);
       setLang(prefs.lang);
     });
+    loadLocalStores().then((localStores) => {
+      if (mounted) setStores(localStores);
+    });
+    fetchFirestoreStores()
+      .then((remoteStores) => {
+        if (mounted && remoteStores.length > 0) {
+          setStores(remoteStores);
+          saveLocalStores(remoteStores);
+        }
+      })
+      .catch(() => {});
 
     const unsub = onAuthStateChanged(auth, async (nextUser) => {
       if (!mounted) return;
@@ -231,6 +247,7 @@ export default function App() {
         {screen.name === "detail" && activeBook && (
           <BookDetailScreen
             book={activeBook}
+            stores={stores}
             theme={theme}
             lang={lang}
             onBack={() => setScreen({ name: "books" })}

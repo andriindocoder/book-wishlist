@@ -1,10 +1,53 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import type { Book, BookStatus, OpenLibrarySearchItem } from "./types";
+import type { Book, BookStatus, OnlineStore, OpenLibrarySearchItem } from "./types";
 
 const BOOKS_KEY = "pustakahq_books_v1";
 const USER_CACHE_PREFIX = "pustakahq_books_uid_";
+const STORES_KEY = "pustakahq_stores_v1";
 const PREFS_KEY = "pustakahq_prefs_v1";
 const USER_AGENT = "PustakaHQ-Mobile/1.0 (https://book-wishlist.appcentrum.com)";
+
+export const DEFAULT_ONLINE_STORES: OnlineStore[] = [
+  {
+    id: "gramedia",
+    name: "Gramedia",
+    searchUrlTemplate: "https://www.gramedia.com/search?q={query}",
+    order: 1,
+    updatedAt: "2026-01-01T00:00:00.000Z",
+  },
+  {
+    id: "tokopedia",
+    name: "Tokopedia",
+    searchUrlTemplate: "https://www.tokopedia.com/search?st=product&q={query}",
+    order: 2,
+    updatedAt: "2026-01-01T00:00:00.000Z",
+  },
+];
+
+export function buildStoreSearchUrl(template: string, title: string): string {
+  const encoded = encodeURIComponent(title.trim());
+  if (template.includes("{query}")) {
+    return template.replace(/\{query\}/g, encoded);
+  }
+  const sep = template.includes("?") ? "&" : "?";
+  return `${template}${sep}q=${encoded}`;
+}
+
+export async function loadLocalStores(): Promise<OnlineStore[]> {
+  try {
+    const raw = await AsyncStorage.getItem(STORES_KEY);
+    if (!raw) return DEFAULT_ONLINE_STORES;
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed) || parsed.length === 0) return DEFAULT_ONLINE_STORES;
+    return (parsed as OnlineStore[]).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  } catch {
+    return DEFAULT_ONLINE_STORES;
+  }
+}
+
+export async function saveLocalStores(stores: OnlineStore[]): Promise<void> {
+  await AsyncStorage.setItem(STORES_KEY, JSON.stringify(stores));
+}
 
 function getStorageKey(uid?: string | null): string {
   return uid ? `${USER_CACHE_PREFIX}${uid}` : BOOKS_KEY;
