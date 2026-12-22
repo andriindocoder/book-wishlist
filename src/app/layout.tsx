@@ -6,6 +6,7 @@ import {
 } from "next/font/google";
 import Script from "next/script";
 import { BooksProvider } from "@/components/BooksProvider";
+import { SplashScreen } from "@/components/SplashScreen";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import "./globals.css";
 
@@ -75,6 +76,7 @@ export default function RootLayout({
     >
       <body className="min-h-screen bg-light-surface text-light-on-surface dark:bg-dark-surface dark:text-dark-on-surface">
         <ThemeProvider>
+          <SplashScreen />
           <BooksProvider>{children}</BooksProvider>
         </ThemeProvider>
         <Script id="sw-register" strategy="afterInteractive">

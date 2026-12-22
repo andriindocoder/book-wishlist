@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { Animated, Image, StyleSheet, Text, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import {
@@ -9,7 +10,7 @@ import {
   savePrefs,
   todayDateString,
 } from "./src/storage";
-import { DarkTheme, LightTheme } from "./src/theme";
+import { DarkTheme, LightTheme, Palette } from "./src/theme";
 import type { AppLocale, Book } from "./src/types";
 import { MyBooksScreen } from "./src/screens/MyBooksScreen";
 import { AddBookScreen } from "./src/screens/AddBookScreen";
@@ -25,14 +26,30 @@ export default function App() {
   const [dark, setDark] = useState(false);
   const [lang, setLang] = useState<AppLocale>("en");
   const [screen, setScreen] = useState<Screen>({ name: "books" });
+  const [showSplash, setShowSplash] = useState(true);
+  const splashOpacity = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
-    loadBooks().then(setBooks);
-    loadPrefs().then((p) => {
-      setDark(p.dark);
-      setLang(p.lang);
+    let mounted = true;
+    Promise.all([loadBooks(), loadPrefs()]).then(([loadedBooks, prefs]) => {
+      if (!mounted) return;
+      setBooks(loadedBooks);
+      setDark(prefs.dark);
+      setLang(prefs.lang);
+      setTimeout(() => {
+        Animated.timing(splashOpacity, {
+          toValue: 0,
+          duration: 300,
+          useNativeDriver: true,
+        }).start(() => {
+          if (mounted) setShowSplash(false);
+        });
+      }, 750);
     });
-  }, []);
+    return () => {
+      mounted = false;
+    };
+  }, [splashOpacity]);
 
   const theme = dark ? DarkTheme : LightTheme;
 
@@ -79,8 +96,8 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
-      <SafeAreaView style={{ flex: 1, backgroundColor: theme.background }}>
-        <StatusBar style={dark ? "light" : "dark"} />
+      <SafeAreaView style={{ flex: 1, backgroundColor: showSplash ? Palette.navy : theme.background }}>
+        <StatusBar style={showSplash || dark ? "light" : "dark"} />
 
         {screen.name === "books" && (
           <MyBooksScreen
@@ -155,7 +172,61 @@ export default function App() {
             }}
           />
         )}
+
+        {showSplash && (
+          <Animated.View style={[styles.splashOverlay, { opacity: splashOpacity }]}>
+            <View style={styles.splashCard}>
+              <Image
+                source={require("./assets/logo.jpeg")}
+                style={styles.splashLogo}
+              />
+              <Text style={styles.splashTitle}>PustakaHQ</Text>
+              <View style={styles.splashBar} />
+              <Text style={styles.splashSubtitle}>
+                Simple, private book wishlist
+              </Text>
+            </View>
+          </Animated.View>
+        )}
       </SafeAreaView>
     </SafeAreaProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  splashOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: Palette.navy,
+    alignItems: "center",
+    justifyContent: "center",
+    zIndex: 100,
+  },
+  splashCard: {
+    alignItems: "center",
+    gap: 12,
+  },
+  splashLogo: {
+    width: 104,
+    height: 104,
+    borderRadius: 24,
+    borderWidth: 2,
+    borderColor: Palette.iceBlue,
+  },
+  splashTitle: {
+    color: Palette.mint,
+    fontSize: 28,
+    fontWeight: "700",
+    letterSpacing: -0.5,
+  },
+  splashBar: {
+    width: 40,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: Palette.red,
+  },
+  splashSubtitle: {
+    color: Palette.iceBlue,
+    fontSize: 14,
+    fontWeight: "500",
+  },
+});
