@@ -321,10 +321,9 @@ export function BookDetailClient({
         {stores.map((storeItem, index) => {
           const url = buildStoreSearchUrl(storeItem.searchUrlTemplate, book.title);
           const isPrimary = index === 0;
-          const label =
-            storeItem.id === "tokopedia" && index > 0
-              ? dict.detail.checkTokopedia
-              : formatTemplate(dict.detail.checkOnStore, { store: storeItem.name });
+          const label = formatTemplate(dict.detail.checkOnStore, {
+            store: storeItem.name,
+          });
           return (
             <a
               key={storeItem.id}
@@ -333,8 +332,8 @@ export function BookDetailClient({
               rel="noopener noreferrer"
               className={
                 isPrimary
-                  ? "w-full min-h-[52px] px-5 py-3 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-semibold text-base flex items-center justify-center gap-2 hover:opacity-95 transition-opacity"
-                  : "w-full min-h-[48px] px-5 py-2.5 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-medium text-sm flex items-center justify-center gap-2 hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors"
+                  ? "w-full min-h-[50px] px-5 py-3 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-semibold text-base flex items-center justify-center gap-2 hover:opacity-95 transition-opacity"
+                  : "w-full min-h-[50px] px-5 py-3 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-semibold text-base flex items-center justify-center gap-2 hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors"
               }
             >
               <span>{label}</span>

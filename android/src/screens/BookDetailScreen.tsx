@@ -207,13 +207,9 @@ export function BookDetailScreen({
           const url = buildStoreSearchUrl(storeItem.searchUrlTemplate, book.title);
           const isPrimary = index === 0;
           const label =
-            storeItem.id === "tokopedia" && index > 0
-              ? lang === "id"
-                ? "Tidak ada? Cek Tokopedia"
-                : "Not there? Check Tokopedia"
-              : lang === "id"
-                ? `Cek di ${storeItem.name}`
-                : `Check on ${storeItem.name}`;
+            lang === "id"
+              ? `Cek di ${storeItem.name}`
+              : `Check on ${storeItem.name}`;
           return (
             <Pressable
               key={storeItem.id}
@@ -221,21 +217,21 @@ export function BookDetailScreen({
               style={
                 isPrimary
                   ? [styles.primaryBtn, { backgroundColor: theme.primary }]
-                  : [styles.secondaryBtn, { backgroundColor: theme.card, borderColor: theme.border }]
+                  : [styles.secondaryBtn, { backgroundColor: theme.card, borderColor: theme.border, height: 50 }]
               }
             >
               <Text
                 style={{
                   color: isPrimary ? theme.onPrimary : theme.text,
-                  fontWeight: isPrimary ? "700" : "600",
-                  fontSize: isPrimary ? 15 : 14,
+                  fontWeight: "700",
+                  fontSize: 15,
                 }}
               >
                 {label}
               </Text>
               <Ionicons
                 name="open-outline"
-                size={isPrimary ? 16 : 15}
+                size={16}
                 color={isPrimary ? theme.onPrimary : theme.text}
               />
             </Pressable>
