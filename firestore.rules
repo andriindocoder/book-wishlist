@@ -31,6 +31,16 @@ service cloud.firestore {
     //   - createdAt: string (required, 1..64 chars, immutable on update) - Creation timestamp string
     //   - updatedAt: string (required, 1..64 chars) - Last update timestamp string
     //
+    // Collection: stores
+    // Document ID: {storeId}
+    // Access: Publicly readable; writable only by verified admin
+    //
+    // Fields:
+    //   - name: string (required, 1..60 chars) - Store display name
+    //   - searchUrlTemplate: string (required, 10..500 chars, ^https://.*) - Search URL template
+    //   - order: int (required, 0..1000) - Display sort order
+    //   - updatedAt: string (required, 1..64 chars) - Last update timestamp string
+    //
     // ===============================================================
 
     // ===============================================================
@@ -45,6 +55,14 @@ service cloud.firestore {
     // Check if the authenticated user owns the path's userId
     function isOwner(userId) {
       return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Check if the authenticated user is a verified admin.
+    // IMPORTANT: Replace 'REPLACE_WITH_ADMIN_EMAIL' with the admin's Google email.
+    function isAdmin() {
+      return isAuthenticated() &&
+             request.auth.token.email_verified == true &&
+             request.auth.token.email in ['REPLACE_WITH_ADMIN_EMAIL'];
     }
 
     // Validate that all required fields are present
@@ -150,6 +168,20 @@ service cloud.firestore {
              validStringLength(data, 'updatedAt', 1, 64);
     }
 
+    function isValidStore(data) {
+      let storeFields = ['name', 'searchUrlTemplate', 'order', 'updatedAt'];
+
+      return hasRequiredFields(data, storeFields) &&
+             hasOnlyAllowedFields(data, storeFields) &&
+             validStringLength(data, 'name', 1, 60) &&
+             validStringLength(data, 'searchUrlTemplate', 10, 500) &&
+             data.searchUrlTemplate.matches('^https://.*') &&
+             data.order is int &&
+             data.order >= 0 &&
+             data.order <= 1000 &&
+             validStringLength(data, 'updatedAt', 1, 64);
+    }
+
     // ===============================================================
     // Collection Rules
     // ===============================================================
@@ -161,6 +193,12 @@ service cloud.firestore {
                        isValidBook(request.resource.data) &&
                        areImmutableFieldsUnchanged(['createdAt']);
       allow delete: if isOwner(userId);
+    }
+
+    match /stores/{storeId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidStore(request.resource.data);
+      allow delete: if isAdmin();
     }
 
     // Default deny all other paths

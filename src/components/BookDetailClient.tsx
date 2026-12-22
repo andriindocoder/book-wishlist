@@ -16,10 +16,9 @@ import { useBooks } from "@/components/BooksProvider";
 import { StatusTag } from "@/components/StatusTag";
 import { formatTemplate, type Dictionary, type Locale } from "@/i18n";
 import {
+  buildStoreSearchUrl,
   formatIdr,
-  getGramediaSearchUrl,
   getTodayDateString,
-  getTokopediaSearchUrl,
 } from "@/lib/stores";
 import type { BookLanguage, BookStatus } from "@/types/book";
 
@@ -37,7 +36,7 @@ export function BookDetailClient({
   dict,
 }: BookDetailClientProps) {
   const router = useRouter();
-  const { getBook, loading, updateBook, deleteBook } = useBooks();
+  const { getBook, stores, loading, updateBook, deleteBook } = useBooks();
   const book = getBook(bookId);
 
   const [status, setStatus] = useState<BookStatus>("want_to_buy");
@@ -196,9 +195,6 @@ export function BookDetailClient({
     );
   }
 
-  const gramediaUrl = getGramediaSearchUrl(book.title);
-  const tokopediaUrl = getTokopediaSearchUrl(book.title);
-
   return (
     <div className="min-h-screen flex flex-col max-w-md mx-auto px-5 py-4 gap-5 pb-12">
       {/* Header */}
@@ -322,25 +318,30 @@ export function BookDetailClient({
 
       {/* Store Search Buttons */}
       <section className="flex flex-col gap-2.5">
-        <a
-          href={gramediaUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="w-full min-h-[52px] px-5 py-3 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-semibold text-base flex items-center justify-center gap-2 hover:opacity-95 transition-opacity"
-        >
-          <span>{dict.detail.checkGramedia}</span>
-          <ExternalLink className="w-4 h-4" aria-hidden="true" />
-        </a>
-
-        <a
-          href={tokopediaUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="w-full min-h-[48px] px-5 py-2.5 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-medium text-sm flex items-center justify-center gap-2 hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors"
-        >
-          <span>{dict.detail.checkTokopedia}</span>
-          <ExternalLink className="w-4 h-4" aria-hidden="true" />
-        </a>
+        {stores.map((storeItem, index) => {
+          const url = buildStoreSearchUrl(storeItem.searchUrlTemplate, book.title);
+          const isPrimary = index === 0;
+          const label =
+            storeItem.id === "tokopedia" && index > 0
+              ? dict.detail.checkTokopedia
+              : formatTemplate(dict.detail.checkOnStore, { store: storeItem.name });
+          return (
+            <a
+              key={storeItem.id}
+              href={url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={
+                isPrimary
+                  ? "w-full min-h-[52px] px-5 py-3 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-semibold text-base flex items-center justify-center gap-2 hover:opacity-95 transition-opacity"
+                  : "w-full min-h-[48px] px-5 py-2.5 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-medium text-sm flex items-center justify-center gap-2 hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors"
+              }
+            >
+              <span>{label}</span>
+              <ExternalLink className="w-4 h-4" aria-hidden="true" />
+            </a>
+          );
+        })}
       </section>
 
       {/* Price, Store, Date, Note & Optional Info Edit Form */}
@@ -564,18 +565,18 @@ export function BookDetailClient({
             </div>
           </div>
 
-          <div className="flex gap-2">
-            {["Gramedia", "Tokopedia"].map((preset) => (
+          <div className="flex flex-wrap gap-2">
+            {stores.map((s) => (
               <button
-                key={preset}
+                key={s.id}
                 type="button"
                 onClick={() => {
-                  setStore(preset);
+                  setStore(s.name);
                   if (!priceDate) setPriceDate(getTodayDateString());
                 }}
                 className="px-3 py-1.5 rounded-full text-xs font-medium bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant"
               >
-                {preset}
+                {s.name}
               </button>
             ))}
           </div>

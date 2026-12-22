@@ -14,6 +14,7 @@ import {
   Search,
   Smartphone,
   Star,
+  Store,
   Sun,
   Upload,
   WifiOff,
@@ -48,6 +49,7 @@ export function MyBooksClient({ locale, dict }: MyBooksClientProps) {
     syncing,
     isOffline,
     user,
+    isAdmin,
     firebaseReady,
     updateBook,
     signIn,
@@ -451,6 +453,18 @@ export function MyBooksClient({ locale, dict }: MyBooksClientProps) {
                   </button>
                 ))}
             </div>
+
+            {/* Admin Stores Link */}
+            {isAdmin && (
+              <Link
+                href={`/${locale}/admin/stores`}
+                onClick={() => setMenuOpen(false)}
+                className="w-full min-h-[44px] px-4 rounded-xl bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container text-sm font-semibold flex items-center justify-center gap-2"
+              >
+                <Store className="w-4 h-4" aria-hidden="true" />
+                <span>Manage Online Stores (Admin)</span>
+              </Link>
+            )}
 
             {/* JSON Import / Export */}
             <div className="grid grid-cols-2 gap-2.5">

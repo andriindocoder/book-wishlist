@@ -91,6 +91,7 @@
     "saving": "Menyimpan..."
   },
   "detail": {
+    "checkOnStore": "Cek di {{store}}",
     "checkGramedia": "Cek di Gramedia",
     "checkTokopedia": "Tidak ada? Cek Tokopedia",
     "priceSection": "Harga & Toko",

@@ -26,19 +26,34 @@ import {
   signInWithGoogle,
   signOutUser,
 } from "@/lib/firebase";
+import {
+  DEFAULT_ONLINE_STORES,
+  deleteFirestoreStore,
+  fetchFirestoreStores,
+  loadLocalStores,
+  saveLocalStores,
+  upsertFirestoreStore,
+} from "@/lib/stores";
 import type { Book, BookInput } from "@/types/book";
+import type { OnlineStore } from "@/types/store";
+
+const ADMIN_EMAIL = (process.env.NEXT_PUBLIC_ADMIN_EMAIL || "").trim().toLowerCase();
 
 interface BooksContextValue {
   books: Book[];
+  stores: OnlineStore[];
   loading: boolean;
   syncing: boolean;
   isOffline: boolean;
   user: User | null;
+  isAdmin: boolean;
   firebaseReady: boolean;
   addBook: (input: BookInput) => Promise<Book>;
   updateBook: (id: string, patch: Partial<BookInput>) => Promise<Book | null>;
   deleteBook: (id: string) => Promise<void>;
   getBook: (id: string) => Book | undefined;
+  saveStore: (store: OnlineStore) => Promise<void>;
+  deleteStore: (id: string) => Promise<void>;
   signIn: () => Promise<void>;
   signOut: () => Promise<void>;
   exportJson: () => void;
@@ -53,10 +68,31 @@ function sortByUpdatedDesc(items: Book[]): Book[] {
 
 export function BooksProvider({ children }: { children: ReactNode }) {
   const [books, setBooks] = useState<Book[]>([]);
+  const [stores, setStores] = useState<OnlineStore[]>(DEFAULT_ONLINE_STORES);
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [isOffline, setIsOffline] = useState(false);
+
+  const isAdmin = Boolean(
+    ADMIN_EMAIL && user?.email && user.email.toLowerCase() === ADMIN_EMAIL
+  );
+
+  useEffect(() => {
+    setStores(loadLocalStores());
+    const client = getFirebaseClient();
+    if (!client) return;
+    fetchFirestoreStores(client.db)
+      .then((remoteStores) => {
+        if (remoteStores.length > 0) {
+          setStores(remoteStores);
+          saveLocalStores(remoteStores);
+        }
+      })
+      .catch(() => {
+        // Offline or rules not published yet: keep local/default stores
+      });
+  }, []);
 
   useEffect(() => {
     setIsOffline(!navigator.onLine);
@@ -262,19 +298,56 @@ export function BooksProvider({ children }: { children: ReactNode }) {
     [user]
   );
 
+  const saveStore = useCallback(async (store: OnlineStore) => {
+    const stamped: OnlineStore = {
+      ...store,
+      updatedAt: new Date().toISOString(),
+    };
+    setStores((prev) => {
+      const exists = prev.some((s) => s.id === stamped.id);
+      const next = (
+        exists
+          ? prev.map((s) => (s.id === stamped.id ? stamped : s))
+          : [...prev, stamped]
+      ).sort((a, b) => a.order - b.order);
+      saveLocalStores(next);
+      return next;
+    });
+    const client = getFirebaseClient();
+    if (client) {
+      await upsertFirestoreStore(client.db, stamped);
+    }
+  }, []);
+
+  const deleteStore = useCallback(async (id: string) => {
+    setStores((prev) => {
+      const next = prev.filter((s) => s.id !== id);
+      saveLocalStores(next);
+      return next;
+    });
+    const client = getFirebaseClient();
+    if (client) {
+      await deleteFirestoreStore(client.db, id);
+    }
+  }, []);
+
   return (
     <BooksContext.Provider
       value={{
         books,
+        stores,
         loading,
         syncing,
         isOffline,
         user,
+        isAdmin,
         firebaseReady: isFirebaseConfigured,
         addBook,
         updateBook,
         deleteBook,
         getBook,
+        saveStore,
+        deleteStore,
         signIn,
         signOut,
         exportJson,

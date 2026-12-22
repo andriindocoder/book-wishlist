@@ -91,6 +91,7 @@
     "saving": "Saving..."
   },
   "detail": {
+    "checkOnStore": "Check on {{store}}",
     "checkGramedia": "Check on Gramedia",
     "checkTokopedia": "Not there? Check Tokopedia",
     "priceSection": "Price & Store",
