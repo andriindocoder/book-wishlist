@@ -269,87 +269,92 @@ export function MyBooksClient({ locale, dict }: MyBooksClientProps) {
             return (
               <div
                 key={book.id}
-                className="w-full p-3 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex items-center gap-3.5 hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors"
+                className="w-full p-3 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex items-start gap-3.5 hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors"
               >
                 <Link
                   href={`/${locale}/books/${book.id}`}
-                  className="min-w-0 flex-1 flex items-center gap-3.5"
+                  className="shrink-0"
                 >
                   <BookCover
                     src={book.coverUrl}
                     alt={book.title}
                     className="w-14 h-20"
                   />
-                  <div className="min-w-0 flex-1 flex flex-col gap-1">
-                    <div className="flex items-center gap-1.5 min-w-0">
-                      <h2 className="font-title text-base font-semibold text-light-on-surface dark:text-dark-on-surface truncate">
-                        {book.title}
-                      </h2>
-                      {book.language && (
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold uppercase bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container shrink-0">
-                          {book.language}
+                </Link>
+
+                <div className="min-w-0 flex-1 flex flex-col gap-1">
+                  <Link
+                    href={`/${locale}/books/${book.id}`}
+                    className="flex items-start justify-between gap-2"
+                  >
+                    <h2 className="font-title text-base font-semibold leading-snug text-light-on-surface dark:text-dark-on-surface line-clamp-2">
+                      {book.title}
+                    </h2>
+                    <ChevronRight
+                      className="w-5 h-5 text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0 mt-0.5"
+                      aria-hidden="true"
+                    />
+                  </Link>
+
+                  {book.author && (
+                    <Link
+                      href={`/${locale}/books/${book.id}`}
+                      className="text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate"
+                    >
+                      {book.author}
+                    </Link>
+                  )}
+
+                  <div className="flex items-center justify-between gap-2 pt-1 flex-wrap">
+                    <div className="flex items-center gap-2 min-w-0">
+                      {metaParts.length > 0 && (
+                        <span className="font-mono text-xs text-light-primary dark:text-dark-primary tabular-nums">
+                          {metaParts.join(" · ")}
+                        </span>
+                      )}
+                      {book.status === "done" && book.rating && (
+                        <span className="inline-flex items-center gap-0.5 font-mono text-xs font-medium text-[#E63946] shrink-0">
+                          <Star className="w-3 h-3 fill-[#E63946]" aria-hidden="true" />
+                          <span>{book.rating}</span>
                         </span>
                       )}
                     </div>
-                    {book.author && (
-                      <p className="text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
-                        {book.author}
-                      </p>
-                    )}
-                    {(metaParts.length > 0 || (book.status === "done" && book.rating)) && (
-                      <div className="flex items-center gap-2 min-w-0">
-                        {metaParts.length > 0 && (
-                          <span className="font-mono text-xs text-light-primary dark:text-dark-primary tabular-nums truncate">
-                            {metaParts.join(" · ")}
-                          </span>
-                        )}
-                        {book.status === "done" && book.rating && (
-                          <span className="inline-flex items-center gap-0.5 font-mono text-xs font-medium text-[#E63946] shrink-0">
-                            <Star className="w-3 h-3 fill-[#E63946]" aria-hidden="true" />
-                            <span>{book.rating}</span>
-                          </span>
-                        )}
-                      </div>
-                    )}
+
+                    <div className="flex items-center gap-1.5 shrink-0 ml-auto">
+                      {book.language && (
+                        <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold uppercase bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container">
+                          {book.language}
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleCycleStatus(
+                            book.id,
+                            book.status,
+                            book.boughtDate,
+                            book.readDate
+                          )
+                        }
+                        title={
+                          locale === "id"
+                            ? "Ketuk untuk ubah status"
+                            : "Tap to change status"
+                        }
+                        aria-label={
+                          locale === "id"
+                            ? `Ubah status ${book.title}`
+                            : `Change status for ${book.title}`
+                        }
+                        className="rounded-full active:scale-95 transition-transform hover:opacity-90"
+                      >
+                        <StatusTag
+                          status={book.status}
+                          label={dict.books.tabs[book.status]}
+                        />
+                      </button>
+                    </div>
                   </div>
-                </Link>
-
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleCycleStatus(
-                        book.id,
-                        book.status,
-                        book.boughtDate,
-                        book.readDate
-                      )
-                    }
-                    title={
-                      locale === "id"
-                        ? "Ketuk untuk ubah status"
-                        : "Tap to change status"
-                    }
-                    aria-label={
-                      locale === "id"
-                        ? `Ubah status ${book.title}`
-                        : `Change status for ${book.title}`
-                    }
-                    className="rounded-full active:scale-95 transition-transform hover:opacity-90"
-                  >
-                    <StatusTag
-                      status={book.status}
-                      label={dict.books.tabs[book.status]}
-                    />
-                  </button>
-
-                  <Link
-                    href={`/${locale}/books/${book.id}`}
-                    aria-label={book.title}
-                    className="p-1 text-light-on-surface-variant dark:text-dark-on-surface-variant"
-                  >
-                    <ChevronRight className="w-5 h-5" aria-hidden="true" />
-                  </Link>
                 </div>
               </div>
             );

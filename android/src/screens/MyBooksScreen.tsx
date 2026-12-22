@@ -231,7 +231,7 @@ export function MyBooksScreen({
 
           return (
             <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
-              <Pressable onPress={() => onBookPress(item.id)} style={styles.cardMain}>
+              <Pressable onPress={() => onBookPress(item.id)}>
                 {item.coverUrl ? (
                   <Image
                     source={{ uri: item.coverUrl }}
@@ -242,28 +242,24 @@ export function MyBooksScreen({
                     <Ionicons name="book-outline" size={20} color={theme.textMuted} />
                   </View>
                 )}
+              </Pressable>
 
-                <View style={styles.cardText}>
-                  <View style={styles.titleRow}>
-                    <Text numberOfLines={1} style={[styles.bookTitle, { color: theme.text }]}>
-                      {item.title}
-                    </Text>
-                    {item.language ? (
-                      <View style={[styles.langBadge, { backgroundColor: theme.badgeBg }]}>
-                        <Text style={[styles.langText, { color: theme.badgeText }]}>
-                          {item.language.toUpperCase()}
-                        </Text>
-                      </View>
-                    ) : null}
-                  </View>
+              <View style={styles.cardText}>
+                <Pressable onPress={() => onBookPress(item.id)}>
+                  <Text numberOfLines={2} style={[styles.bookTitle, { color: theme.text }]}>
+                    {item.title}
+                  </Text>
                   {item.author ? (
-                    <Text numberOfLines={1} style={{ color: theme.textMuted, fontSize: 13 }}>
+                    <Text numberOfLines={1} style={{ color: theme.textMuted, fontSize: 13, marginTop: 2 }}>
                       {item.author}
                     </Text>
                   ) : null}
+                </Pressable>
+
+                <View style={styles.bottomRow}>
                   <View style={styles.metaRow}>
                     {meta ? (
-                      <Text numberOfLines={1} style={{ color: theme.primary, fontSize: 12, fontWeight: "600" }}>
+                      <Text style={{ color: theme.primary, fontSize: 12, fontWeight: "600" }}>
                         {meta}
                       </Text>
                     ) : null}
@@ -273,17 +269,26 @@ export function MyBooksScreen({
                       </Text>
                     ) : null}
                   </View>
-                </View>
-              </Pressable>
 
-              <Pressable
-                onPress={() => onCycleStatus(item.id)}
-                style={[styles.pill, { backgroundColor: tagC.bg, borderColor: tagC.border }]}
-              >
-                <Text style={{ color: tagC.fg, fontSize: 11, fontWeight: "600" }}>
-                  {statusLabel(item.status, lang)}
-                </Text>
-              </Pressable>
+                  <View style={styles.rightBadges}>
+                    {item.language ? (
+                      <View style={[styles.langBadge, { backgroundColor: theme.badgeBg }]}>
+                        <Text style={[styles.langText, { color: theme.badgeText }]}>
+                          {item.language.toUpperCase()}
+                        </Text>
+                      </View>
+                    ) : null}
+                    <Pressable
+                      onPress={() => onCycleStatus(item.id)}
+                      style={[styles.pill, { backgroundColor: tagC.bg, borderColor: tagC.border }]}
+                    >
+                      <Text style={{ color: tagC.fg, fontSize: 11, fontWeight: "600" }}>
+                        {statusLabel(item.status, lang)}
+                      </Text>
+                    </Pressable>
+                  </View>
+                </View>
+              </View>
             </View>
           );
         }}
@@ -401,14 +406,14 @@ const styles = StyleSheet.create({
   pill: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, borderWidth: 1 },
   listContent: { gap: 10, paddingBottom: 90 },
   emptyBox: { padding: 32, borderRadius: 16, borderWidth: 1, alignItems: "center", marginTop: 12 },
-  card: { flexDirection: "row", alignItems: "center", gap: 10, padding: 12, borderRadius: 14, borderWidth: 1 },
-  cardMain: { flex: 1, flexDirection: "row", alignItems: "center", gap: 12 },
-  cover: { width: 50, height: 74, borderRadius: 6, borderWidth: 1 },
-  coverPlaceholder: { width: 50, height: 74, borderRadius: 6, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+  card: { flexDirection: "row", alignItems: "flex-start", gap: 12, padding: 12, borderRadius: 14, borderWidth: 1 },
+  cover: { width: 52, height: 78, borderRadius: 6, borderWidth: 1 },
+  coverPlaceholder: { width: 52, height: 78, borderRadius: 6, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   cardText: { flex: 1, gap: 3 },
-  titleRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  bookTitle: { fontSize: 15, fontWeight: "700", flexShrink: 1 },
-  langBadge: { paddingHorizontal: 5, paddingVertical: 1, borderRadius: 4 },
+  bookTitle: { fontSize: 15, fontWeight: "700", lineHeight: 20 },
+  bottomRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8, marginTop: 4 },
+  rightBadges: { flexDirection: "row", alignItems: "center", gap: 6, marginLeft: "auto" },
+  langBadge: { paddingHorizontal: 5, paddingVertical: 2, borderRadius: 4 },
   langText: { fontSize: 10, fontWeight: "700" },
   metaRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   fab: { position: "absolute", left: 16, right: 16, bottom: 20, height: 52, borderRadius: 26, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, elevation: 4 },
