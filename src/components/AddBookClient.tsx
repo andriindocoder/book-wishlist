@@ -133,6 +133,7 @@ export function AddBookClient({ locale, dict }: AddBookClientProps) {
           ? numericPrice
           : null;
 
+      const today = getTodayDateString();
       await addBook({
         title: title.trim(),
         author: author.trim(),
@@ -145,7 +146,9 @@ export function AddBookClient({ locale, dict }: AddBookClientProps) {
         note: note.trim(),
         priceIdr: validPrice,
         store: store.trim(),
-        priceDate: validPrice !== null ? priceDate || getTodayDateString() : priceDate,
+        priceDate: validPrice !== null ? priceDate || today : priceDate,
+        boughtDate: status === "want_to_read" || status === "done" ? today : "",
+        readDate: status === "done" ? today : "",
       });
 
       router.push(`/${locale}/books`);

@@ -115,6 +115,12 @@ export function sanitizeBook(raw: unknown): Book | null {
     store: typeof obj.store === "string" ? obj.store.trim().slice(0, 100) : "",
     priceDate:
       typeof obj.priceDate === "string" ? obj.priceDate.trim().slice(0, 32) : "",
+    boughtDate:
+      typeof obj.boughtDate === "string"
+        ? obj.boughtDate.trim().slice(0, 32)
+        : "",
+    readDate:
+      typeof obj.readDate === "string" ? obj.readDate.trim().slice(0, 32) : "",
     createdAt:
       typeof obj.createdAt === "string" && obj.createdAt ? obj.createdAt : now,
     updatedAt:
@@ -152,6 +158,8 @@ export function createBookObject(input: BookInput): Book {
     priceIdr: input.priceIdr,
     store: input.store.trim().slice(0, 100),
     priceDate: input.priceDate.trim().slice(0, 32),
+    boughtDate: (input.boughtDate ?? "").trim().slice(0, 32),
+    readDate: (input.readDate ?? "").trim().slice(0, 32),
     createdAt: now,
     updatedAt: now,
   };
@@ -173,6 +181,8 @@ export function toFirestorePayload(book: Book) {
     priceIdr: book.priceIdr,
     store: book.store,
     priceDate: book.priceDate,
+    boughtDate: book.boughtDate ?? "",
+    readDate: book.readDate ?? "",
     createdAt: book.createdAt,
     updatedAt: book.updatedAt,
   };

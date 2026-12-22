@@ -17,6 +17,8 @@ export interface Book {
   priceIdr: number | null;
   store: string;
   priceDate: string; // YYYY-MM-DD or ""
+  boughtDate?: string; // YYYY-MM-DD or ""
+  readDate?: string; // YYYY-MM-DD or ""
   createdAt: string; // ISO string
   updatedAt: string; // ISO string
 }

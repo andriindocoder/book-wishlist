@@ -30,7 +30,7 @@ import {
   promptPwaInstall,
   subscribePwaInstall,
 } from "@/lib/pwa";
-import { formatIdr } from "@/lib/stores";
+import { formatIdr, getTodayDateString } from "@/lib/stores";
 import type { BookStatus } from "@/types/book";
 
 interface MyBooksClientProps {
@@ -106,10 +106,27 @@ export function MyBooksClient({ locale, dict }: MyBooksClientProps) {
     }
   }
 
-  async function handleCycleStatus(id: string, current: BookStatus) {
+  async function handleCycleStatus(
+    id: string,
+    current: BookStatus,
+    existingBoughtDate?: string,
+    existingReadDate?: string
+  ) {
     const idx = TABS.indexOf(current);
     const next = TABS[(idx + 1) % TABS.length];
-    await updateBook(id, { status: next });
+    const today = getTodayDateString();
+    const patch: {
+      status: BookStatus;
+      boughtDate?: string;
+      readDate?: string;
+    } = { status: next };
+
+    if (next === "want_to_read" && !existingBoughtDate) {
+      patch.boughtDate = today;
+    } else if (next === "done" && !existingReadDate) {
+      patch.readDate = today;
+    }
+    await updateBook(id, patch);
   }
 
   return (
@@ -300,7 +317,14 @@ export function MyBooksClient({ locale, dict }: MyBooksClientProps) {
                 <div className="flex items-center gap-1.5 shrink-0">
                   <button
                     type="button"
-                    onClick={() => handleCycleStatus(book.id, book.status)}
+                    onClick={() =>
+                      handleCycleStatus(
+                        book.id,
+                        book.status,
+                        book.boughtDate,
+                        book.readDate
+                      )
+                    }
                     title={
                       locale === "id"
                         ? "Ketuk untuk ubah status"

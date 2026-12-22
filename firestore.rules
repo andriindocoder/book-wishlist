@@ -22,6 +22,8 @@ service cloud.firestore {
     //   - note: string (required, 0..2000 chars) - Personal notes
     //   - rating: null | int (optional, 1..5) - User rating
     //   - review: string (optional, 0..5000 chars) - User review
+    //   - boughtDate: string (optional, 0..32 chars) - Date book was bought (YYYY-MM-DD or "")
+    //   - readDate: string (optional, 0..32 chars) - Date book was finished (YYYY-MM-DD or "")
     //   - priceIdr: null | number (required key, int or float, 0..1000000000) - Price in IDR
     //   - store: string (required, 0..100 chars) - Store or marketplace name
     //   - priceDate: string (required, 0..32 chars) - Date price was recorded
@@ -112,6 +114,8 @@ service cloud.firestore {
         'note',
         'rating',
         'review',
+        'boughtDate',
+        'readDate',
         'priceIdr',
         'store',
         'priceDate',
@@ -134,6 +138,8 @@ service cloud.firestore {
              validStringLength(data, 'note', 0, 2000) &&
              (!('rating' in data) || data.rating == null || (data.rating is int && data.rating >= 1 && data.rating <= 5)) &&
              (!('review' in data) || (data.review is string && data.review.size() <= 5000)) &&
+             (!('boughtDate' in data) || (data.boughtDate is string && data.boughtDate.size() <= 32)) &&
+             (!('readDate' in data) || (data.readDate is string && data.readDate.size() <= 32)) &&
              isValidNullableNumberRange(data.priceIdr, 0, 1000000000) &&
              validStringLength(data, 'store', 0, 100) &&
              validStringLength(data, 'priceDate', 0, 32) &&

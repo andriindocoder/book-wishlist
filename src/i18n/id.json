@@ -107,7 +107,10 @@
     "cancelEdit": "Batal",
     "reviewSection": "Ulasan Anda",
     "ratingLabel": "Penilaian",
-    "reviewPlaceholder": "Tulis kesan Anda tentang buku ini..."
+    "reviewPlaceholder": "Tulis kesan Anda tentang buku ini...",
+    "datesSection": "Linimasa Bacaan",
+    "boughtDate": "Tanggal beli",
+    "readDate": "Tanggal selesai baca"
   },
   "account": {
     "signedInAs": "Masuk sebagai {{name}}",

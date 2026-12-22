@@ -107,7 +107,10 @@
     "cancelEdit": "Cancel",
     "reviewSection": "Your Review",
     "ratingLabel": "Rating",
-    "reviewPlaceholder": "Write your thoughts about this book..."
+    "reviewPlaceholder": "Write your thoughts about this book...",
+    "datesSection": "Reading Timeline",
+    "boughtDate": "Bought date",
+    "readDate": "Read date"
   },
   "account": {
     "signedInAs": "Signed in as {{name}}",

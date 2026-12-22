@@ -48,6 +48,8 @@ export function BookDetailClient({
   const [priceText, setPriceText] = useState("");
   const [store, setStore] = useState("");
   const [priceDate, setPriceDate] = useState("");
+  const [boughtDate, setBoughtDate] = useState("");
+  const [readDate, setReadDate] = useState("");
 
   const [editingInfo, setEditingInfo] = useState(false);
   const [title, setTitle] = useState("");
@@ -67,6 +69,8 @@ export function BookDetailClient({
     setPriceText(book.priceIdr !== null ? String(book.priceIdr) : "");
     setStore(book.store);
     setPriceDate(book.priceDate);
+    setBoughtDate(book.boughtDate ?? "");
+    setReadDate(book.readDate ?? "");
     setTitle(book.title);
     setAuthor(book.author);
     setCoverUrl(book.coverUrl);
@@ -81,7 +85,21 @@ export function BookDetailClient({
   async function handleStatusChange(nextStatus: BookStatus) {
     setStatus(nextStatus);
     if (!book) return;
-    await updateBook(book.id, { status: nextStatus });
+    const today = getTodayDateString();
+    const patch: {
+      status: BookStatus;
+      boughtDate?: string;
+      readDate?: string;
+    } = { status: nextStatus };
+
+    if (nextStatus === "want_to_read" && !boughtDate) {
+      setBoughtDate(today);
+      patch.boughtDate = today;
+    } else if (nextStatus === "done" && !readDate) {
+      setReadDate(today);
+      patch.readDate = today;
+    }
+    await updateBook(book.id, patch);
     showSaved();
   }
 
@@ -133,6 +151,8 @@ export function BookDetailClient({
       priceIdr: validPrice,
       store: store.trim(),
       priceDate: validPrice !== null ? priceDate || getTodayDateString() : priceDate,
+      boughtDate,
+      readDate,
     });
 
     setEditingInfo(false);
@@ -416,6 +436,52 @@ export function BookDetailClient({
               placeholder={dict.detail.reviewPlaceholder}
               className="w-full p-3 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-sm"
             />
+          </div>
+        )}
+
+        {(status === "want_to_read" ||
+          status === "done" ||
+          boughtDate ||
+          readDate) && (
+          <div className="p-4 rounded-2xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-3">
+            <h2 className="font-title text-sm font-semibold text-light-on-surface dark:text-dark-on-surface">
+              {dict.detail.datesSection}
+            </h2>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="flex flex-col gap-1.5">
+                <label
+                  htmlFor="detail-bought-date"
+                  className="text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant"
+                >
+                  {dict.detail.boughtDate}
+                </label>
+                <input
+                  id="detail-bought-date"
+                  type="date"
+                  value={boughtDate}
+                  onChange={(e) => setBoughtDate(e.target.value)}
+                  className="w-full min-h-[46px] px-3 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-mono text-xs"
+                />
+              </div>
+
+              {(status === "done" || readDate) && (
+                <div className="flex flex-col gap-1.5">
+                  <label
+                    htmlFor="detail-read-date"
+                    className="text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant"
+                  >
+                    {dict.detail.readDate}
+                  </label>
+                  <input
+                    id="detail-read-date"
+                    type="date"
+                    value={readDate}
+                    onChange={(e) => setReadDate(e.target.value)}
+                    className="w-full min-h-[46px] px-3 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-mono text-xs"
+                  />
+                </div>
+              )}
+            </div>
           </div>
         )}
 
