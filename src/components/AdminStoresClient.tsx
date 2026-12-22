@@ -163,6 +163,7 @@ export function AdminStoresClient({ locale }: { locale: Locale }) {
           {/* Add / Edit Store Form */}
           <form
             onSubmit={handleSave}
+            noValidate
             className="p-4 rounded-2xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-3"
           >
             <h2 className="font-title text-sm font-semibold text-light-on-surface dark:text-dark-on-surface">
@@ -218,7 +219,10 @@ export function AdminStoresClient({ locale }: { locale: Locale }) {
                 Search URL Template (use <code>{"{query}"}</code>)
               </label>
               <input
-                type="url"
+                type="text"
+                inputMode="url"
+                autoCapitalize="none"
+                autoCorrect="off"
                 value={template}
                 onChange={(e) => setTemplate(e.target.value)}
                 placeholder="https://www.gramedia.com/search?q={query}"
