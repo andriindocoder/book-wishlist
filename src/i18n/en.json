@@ -1,9 +1,9 @@
 {
   "app": {
-    "name": "Pustaka",
+    "name": "PustakaHQ",
     "tagline": "Simple, private book wishlist",
     "description": "Save books you want to buy, want to read, or finished. Compare Indonesian store prices, use offline without signing in, and optionally sync with Google.",
-    "seoTitle": "Pustaka — Simple Book Wishlist & Reading Tracker PWA",
+    "seoTitle": "PustakaHQ — Simple Book Wishlist & Reading Tracker PWA",
     "seoDescription": "A fast, private book wishlist PWA. Track books you want to buy, want to read, or finished. Search Open Library, check Gramedia & Tokopedia prices, and use offline."
   },
   "nav": {
@@ -112,6 +112,6 @@
     "exportJson": "Export JSON",
     "importJson": "Import JSON",
     "importSuccess": "Imported {{count}} book(s).",
-    "importError": "Invalid JSON file. Expected a Pustaka backup file."
+    "importError": "Invalid JSON file. Expected a PustakaHQ backup file."
   }
 }

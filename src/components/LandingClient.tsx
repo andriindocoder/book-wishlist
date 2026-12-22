@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  BookOpen,
   ChevronRight,
   Globe,
   Moon,
@@ -51,9 +50,10 @@ export function LandingClient({ locale, dict }: LandingClientProps) {
       {/* Header */}
       <header className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <BookOpen
-            className="w-6 h-6 text-light-primary dark:text-dark-primary"
-            aria-hidden="true"
+          <img
+            src="/images/pustakaHQ-logo.jpeg"
+            alt={dict.app.name}
+            className="w-8 h-8 rounded-lg object-cover border border-light-outline-variant dark:border-dark-outline-variant"
           />
           <span className="font-headline text-xl font-bold tracking-tight text-light-on-surface dark:text-dark-on-surface">
             {dict.app.name}

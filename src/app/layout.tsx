@@ -35,14 +35,14 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Pustaka — Simple Book Wishlist",
+    default: "PustakaHQ — Simple Book Wishlist",
     template: "%s",
   },
-  applicationName: "Pustaka",
+  applicationName: "PustakaHQ",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Pustaka",
+    title: "PustakaHQ",
   },
   icons: {
     icon: [

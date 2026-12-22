@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Pustaka — Book Wishlist",
-    short_name: "Pustaka",
+    name: "PustakaHQ — Book Wishlist",
+    short_name: "PustakaHQ",
     description:
       "Simple, private book wishlist PWA. Track books to buy, read, or finished.",
     start_url: "/id/books",

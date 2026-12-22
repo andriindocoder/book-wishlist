@@ -1,9 +1,9 @@
 {
   "app": {
-    "name": "Pustaka",
+    "name": "PustakaHQ",
     "tagline": "Daftar buku simpel dan privat",
     "description": "Simpan buku yang ingin dibeli, ingin dibaca, atau sudah selesai. Cek harga di toko buku Indonesia, gunakan offline tanpa login, dan sinkronkan dengan Google.",
-    "seoTitle": "Pustaka — Daftar Keinginan Buku & Pelacak Bacaan PWA",
+    "seoTitle": "PustakaHQ — Daftar Keinginan Buku & Pelacak Bacaan PWA",
     "seoDescription": "Aplikasi web PWA simpel dan privat untuk daftar buku. Catat buku yang ingin dibeli, ingin dibaca, atau selesai. Cari di Open Library, cek harga Gramedia & Tokopedia, bisa offline."
   },
   "nav": {
@@ -112,6 +112,6 @@
     "exportJson": "Ekspor JSON",
     "importJson": "Impor JSON",
     "importSuccess": "Berhasil mengimpor {{count}} buku.",
-    "importError": "File JSON tidak valid. Gunakan file cadangan Pustaka."
+    "importError": "File JSON tidak valid. Gunakan file cadangan PustakaHQ."
   }
 }

@@ -109,9 +109,10 @@ export function MyBooksClient({ locale, dict }: MyBooksClientProps) {
       {/* Top Header */}
       <header className="flex items-center justify-between gap-3">
         <Link href={`/${locale}`} className="flex items-center gap-2.5">
-          <BookOpen
-            className="w-6 h-6 text-light-primary dark:text-dark-primary"
-            aria-hidden="true"
+          <img
+            src="/images/pustakaHQ-logo.jpeg"
+            alt={dict.app.name}
+            className="w-8 h-8 rounded-lg object-cover border border-light-outline-variant dark:border-dark-outline-variant"
           />
           <h1 className="font-headline text-2xl font-bold text-light-on-surface dark:text-dark-on-surface">
             {dict.nav.myBooks}

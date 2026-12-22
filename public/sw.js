@@ -12,6 +12,7 @@ const PRECACHE_URLS = [
   "/apple-touch-icon.png",
   "/images/image_1.png",
   "/images/image_2.png",
+  "/images/pustakaHQ-logo.jpeg",
 ];
 
 self.addEventListener("install", (event) => {
