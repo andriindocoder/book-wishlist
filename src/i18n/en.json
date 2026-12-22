@@ -42,10 +42,11 @@
   },
   "books": {
     "searchPlaceholder": "Search title or author...",
+    "filterAll": "All",
     "tabs": {
       "want_to_buy": "Want to Buy",
-      "want_to_read": "Want to Read",
-      "done": "Done"
+      "want_to_read": "Bought · To Read",
+      "done": "Read"
     },
     "addButton": "Add book",
     "emptyTab": "No books in this list yet.",

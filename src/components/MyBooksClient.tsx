@@ -21,6 +21,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BookCover } from "@/components/BookCover";
 import { useBooks } from "@/components/BooksProvider";
+import { StatusTag } from "@/components/StatusTag";
 import { useTheme } from "@/components/ThemeProvider";
 import { formatTemplate, type Dictionary, type Locale } from "@/i18n";
 import {
@@ -53,7 +54,7 @@ export function MyBooksClient({ locale, dict }: MyBooksClientProps) {
     importJson,
   } = useBooks();
 
-  const [activeTab, setActiveTab] = useState<BookStatus>("want_to_buy");
+  const [statusFilter, setStatusFilter] = useState<"all" | BookStatus>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -73,14 +74,14 @@ export function MyBooksClient({ locale, dict }: MyBooksClientProps) {
   const filteredBooks = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return books.filter((book) => {
-      if (book.status !== activeTab) return false;
+      if (statusFilter !== "all" && book.status !== statusFilter) return false;
       if (!q) return true;
       return (
         book.title.toLowerCase().includes(q) ||
         book.author.toLowerCase().includes(q)
       );
     });
-  }, [books, activeTab, searchQuery]);
+  }, [books, statusFilter, searchQuery]);
 
   async function handleImportChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -169,28 +170,41 @@ export function MyBooksClient({ locale, dict }: MyBooksClientProps) {
         />
       </label>
 
-      {/* Tabs */}
+      {/* Tag Filters */}
       <div
-        role="tablist"
+        role="group"
         aria-label={dict.nav.myBooks}
-        className="grid grid-cols-3 gap-1 p-1 rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant"
+        className="flex items-center gap-2 overflow-x-auto pb-0.5"
       >
+        <button
+          type="button"
+          onClick={() => setStatusFilter("all")}
+          className={`min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-medium border whitespace-nowrap transition-colors ${
+            statusFilter === "all"
+              ? "bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary border-transparent"
+              : "bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant border-light-outline-variant dark:border-dark-outline-variant"
+          }`}
+        >
+          {dict.books.filterAll}
+        </button>
         {TABS.map((status) => {
-          const selected = activeTab === status;
+          const selected = statusFilter === status;
           return (
             <button
               key={status}
-              role="tab"
               type="button"
-              aria-selected={selected}
-              onClick={() => setActiveTab(status)}
-              className={`min-h-[40px] px-2 py-1.5 rounded-full text-[13px] font-medium transition-colors ${
-                selected
-                  ? "bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary"
-                  : "text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface"
+              onClick={() =>
+                setStatusFilter((prev) => (prev === status ? "all" : status))
+              }
+              className={`min-h-[36px] rounded-full transition-opacity ${
+                selected ? "ring-2 ring-light-primary dark:ring-dark-primary ring-offset-1 ring-offset-light-surface dark:ring-offset-dark-surface" : "opacity-85 hover:opacity-100"
               }`}
             >
-              {dict.books.tabs[status]}
+              <StatusTag
+                status={status}
+                label={dict.books.tabs[status]}
+                size="md"
+              />
             </button>
           );
         })}
@@ -239,9 +253,15 @@ export function MyBooksClient({ locale, dict }: MyBooksClientProps) {
                   className="w-14 h-20"
                 />
                 <div className="min-w-0 flex-1 flex flex-col gap-1">
-                  <h2 className="font-title text-base font-semibold text-light-on-surface dark:text-dark-on-surface truncate">
-                    {book.title}
-                  </h2>
+                  <div className="flex items-start justify-between gap-2">
+                    <h2 className="font-title text-base font-semibold text-light-on-surface dark:text-dark-on-surface truncate">
+                      {book.title}
+                    </h2>
+                    <StatusTag
+                      status={book.status}
+                      label={dict.books.tabs[book.status]}
+                    />
+                  </div>
                   {book.author && (
                     <p className="text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
                       {book.author}

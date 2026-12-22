@@ -42,10 +42,11 @@
   },
   "books": {
     "searchPlaceholder": "Cari judul atau penulis...",
+    "filterAll": "Semua",
     "tabs": {
       "want_to_buy": "Ingin Dibeli",
-      "want_to_read": "Ingin Dibaca",
-      "done": "Selesai"
+      "want_to_read": "Sudah Dibeli",
+      "done": "Sudah Dibaca"
     },
     "addButton": "Tambah buku",
     "emptyTab": "Belum ada buku di daftar ini.",

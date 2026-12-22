@@ -12,6 +12,7 @@ import {
 import { useEffect, useState } from "react";
 import { BookCover } from "@/components/BookCover";
 import { useBooks } from "@/components/BooksProvider";
+import { StatusTag } from "@/components/StatusTag";
 import { formatTemplate, type Dictionary, type Locale } from "@/i18n";
 import {
   formatIdr,
@@ -214,22 +215,25 @@ export function BookDetailClient({
         </div>
       </section>
 
-      {/* Status Selector */}
-      <section className="grid grid-cols-3 gap-1.5 p-1 rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
-        {STATUSES.map((s) => (
-          <button
-            key={s}
-            type="button"
-            onClick={() => handleStatusChange(s)}
-            className={`min-h-[40px] px-2 rounded-full text-xs font-medium transition-colors ${
-              status === s
-                ? "bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary"
-                : "text-light-on-surface-variant dark:text-dark-on-surface-variant"
-            }`}
-          >
-            {dict.books.tabs[s]}
-          </button>
-        ))}
+      {/* Status Tag Selector */}
+      <section className="flex flex-wrap items-center gap-2">
+        {STATUSES.map((s) => {
+          const selected = status === s;
+          return (
+            <button
+              key={s}
+              type="button"
+              onClick={() => handleStatusChange(s)}
+              className={`min-h-[38px] rounded-full transition-all ${
+                selected
+                  ? "ring-2 ring-light-primary dark:ring-dark-primary ring-offset-2 ring-offset-light-surface dark:ring-offset-dark-surface"
+                  : "opacity-65 hover:opacity-100"
+              }`}
+            >
+              <StatusTag status={s} label={dict.books.tabs[s]} size="md" />
+            </button>
+          );
+        })}
       </section>
 
       {/* Description */}
