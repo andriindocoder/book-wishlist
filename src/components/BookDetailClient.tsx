@@ -20,7 +20,7 @@ import {
   getTodayDateString,
   getTokopediaSearchUrl,
 } from "@/lib/stores";
-import type { BookStatus } from "@/types/book";
+import type { BookLanguage, BookStatus } from "@/types/book";
 
 interface BookDetailClientProps {
   locale: Locale;
@@ -40,6 +40,7 @@ export function BookDetailClient({
   const book = getBook(bookId);
 
   const [status, setStatus] = useState<BookStatus>("want_to_buy");
+  const [language, setLanguage] = useState<BookLanguage>("");
   const [note, setNote] = useState("");
   const [priceText, setPriceText] = useState("");
   const [store, setStore] = useState("");
@@ -56,6 +57,7 @@ export function BookDetailClient({
   useEffect(() => {
     if (!book) return;
     setStatus(book.status);
+    setLanguage(book.language ?? "");
     setNote(book.note);
     setPriceText(book.priceIdr !== null ? String(book.priceIdr) : "");
     setStore(book.store);
@@ -75,6 +77,14 @@ export function BookDetailClient({
     setStatus(nextStatus);
     if (!book) return;
     await updateBook(book.id, { status: nextStatus });
+    showSaved();
+  }
+
+  async function handleLanguageChange(lang: "id" | "en") {
+    const next: BookLanguage = language === lang ? "" : lang;
+    setLanguage(next);
+    if (!book) return;
+    await updateBook(book.id, { language: next });
     showSaved();
   }
 
@@ -103,6 +113,7 @@ export function BookDetailClient({
       coverUrl: coverUrl.trim(),
       description: description.trim(),
       status,
+      language,
       note: note.trim(),
       priceIdr: validPrice,
       store: store.trim(),
@@ -215,25 +226,50 @@ export function BookDetailClient({
         </div>
       </section>
 
-      {/* Status Tag Selector */}
-      <section className="flex flex-wrap items-center gap-2">
-        {STATUSES.map((s) => {
-          const selected = status === s;
-          return (
-            <button
-              key={s}
-              type="button"
-              onClick={() => handleStatusChange(s)}
-              className={`min-h-[38px] rounded-full transition-all ${
-                selected
-                  ? "ring-2 ring-light-primary dark:ring-dark-primary ring-offset-2 ring-offset-light-surface dark:ring-offset-dark-surface"
-                  : "opacity-65 hover:opacity-100"
-              }`}
-            >
-              <StatusTag status={s} label={dict.books.tabs[s]} size="md" />
-            </button>
-          );
-        })}
+      {/* Status & Language Tag Selectors */}
+      <section className="flex flex-col gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
+          {STATUSES.map((s) => {
+            const selected = status === s;
+            return (
+              <button
+                key={s}
+                type="button"
+                onClick={() => handleStatusChange(s)}
+                className={`min-h-[38px] rounded-full transition-all ${
+                  selected
+                    ? "ring-2 ring-light-primary dark:ring-dark-primary ring-offset-2 ring-offset-light-surface dark:ring-offset-dark-surface"
+                    : "opacity-65 hover:opacity-100"
+                }`}
+              >
+                <StatusTag status={s} label={dict.books.tabs[s]} size="md" />
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            {dict.add.fields.language}:
+          </span>
+          {(["id", "en"] as const).map((lang) => {
+            const selected = language === lang;
+            return (
+              <button
+                key={lang}
+                type="button"
+                onClick={() => handleLanguageChange(lang)}
+                className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
+                  selected
+                    ? "bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary border-transparent"
+                    : "bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border-light-outline-variant dark:border-dark-outline-variant"
+                }`}
+              >
+                {lang === "id" ? dict.add.fields.langId : dict.add.fields.langEn}
+              </button>
+            );
+          })}
+        </div>
       </section>
 
       {/* Description */}

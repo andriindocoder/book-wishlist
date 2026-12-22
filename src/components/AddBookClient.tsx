@@ -8,7 +8,7 @@ import { BookCover } from "@/components/BookCover";
 import { useBooks } from "@/components/BooksProvider";
 import type { Dictionary, Locale } from "@/i18n";
 import { getTodayDateString } from "@/lib/stores";
-import type { BookStatus, OpenLibrarySearchItem } from "@/types/book";
+import type { BookLanguage, BookStatus, OpenLibrarySearchItem } from "@/types/book";
 
 interface AddBookClientProps {
   locale: Locale;
@@ -34,6 +34,7 @@ export function AddBookClient({ locale, dict }: AddBookClientProps) {
   const [description, setDescription] = useState("");
   const [isbn, setIsbn] = useState("");
   const [openLibraryKey, setOpenLibraryKey] = useState("");
+  const [language, setLanguage] = useState<BookLanguage>("");
   const [status, setStatus] = useState<BookStatus>("want_to_buy");
   const [note, setNote] = useState("");
   const [priceText, setPriceText] = useState("");
@@ -139,6 +140,7 @@ export function AddBookClient({ locale, dict }: AddBookClientProps) {
         coverUrl: coverUrl.trim(),
         isbn: isbn.trim(),
         openLibraryKey: openLibraryKey.trim(),
+        language,
         status,
         note: note.trim(),
         priceIdr: validPrice,
@@ -291,6 +293,31 @@ export function AddBookClient({ locale, dict }: AddBookClientProps) {
                 }`}
               >
                 {dict.books.tabs[s]}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Book Edition Language */}
+        <div className="flex flex-col gap-1.5">
+          <span className="text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            {dict.add.fields.language}
+          </span>
+          <div className="grid grid-cols-2 gap-1.5">
+            {(["id", "en"] as const).map((lang) => (
+              <button
+                key={lang}
+                type="button"
+                onClick={() =>
+                  setLanguage((prev) => (prev === lang ? "" : lang))
+                }
+                className={`min-h-[42px] px-3 rounded-xl text-xs font-medium border transition-colors ${
+                  language === lang
+                    ? "bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary border-transparent"
+                    : "bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface border-light-outline-variant dark:border-dark-outline-variant"
+                }`}
+              >
+                {lang === "id" ? dict.add.fields.langId : dict.add.fields.langEn}
               </button>
             ))}
           </div>

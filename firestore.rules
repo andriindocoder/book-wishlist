@@ -17,6 +17,7 @@ service cloud.firestore {
     //   - coverUrl: string (required, 0..1000 chars) - Cover image URL or empty string
     //   - isbn: string (optional, 0..32 chars) - ISBN-10 or ISBN-13
     //   - openLibraryKey: string (optional, 0..128 chars) - Open Library work/edition key
+    //   - language: string (optional, enum: '' | 'id' | 'en') - Book language code
     //   - status: string (required, enum: 'want_to_buy' | 'want_to_read' | 'done')
     //   - note: string (required, 0..2000 chars) - Personal notes
     //   - priceIdr: null | number (required key, int or float, 0..1000000000) - Price in IDR
@@ -104,6 +105,7 @@ service cloud.firestore {
         'coverUrl',
         'isbn',
         'openLibraryKey',
+        'language',
         'status',
         'note',
         'priceIdr',
@@ -122,6 +124,7 @@ service cloud.firestore {
              validStringLength(data, 'coverUrl', 0, 1000) &&
              isValidOptionalString(data, 'isbn', 0, 32) &&
              isValidOptionalString(data, 'openLibraryKey', 0, 128) &&
+             (!('language' in data) || (data.language is string && data.language in ['', 'id', 'en'])) &&
              data.status is string &&
              data.status in validStatuses &&
              validStringLength(data, 'note', 0, 2000) &&

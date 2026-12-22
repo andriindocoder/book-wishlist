@@ -1,4 +1,5 @@
 export type BookStatus = "want_to_buy" | "want_to_read" | "done";
+export type BookLanguage = "id" | "en" | "";
 
 export interface Book {
   id: string;
@@ -8,6 +9,7 @@ export interface Book {
   coverUrl: string;
   isbn?: string;
   openLibraryKey?: string;
+  language?: BookLanguage;
   status: BookStatus;
   note: string;
   priceIdr: number | null;

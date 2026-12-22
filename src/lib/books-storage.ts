@@ -8,7 +8,13 @@ import {
   setDoc,
   type Firestore,
 } from "firebase/firestore";
-import type { Book, BookInput, BookStatus, BooksBackupJson } from "@/types/book";
+import type {
+  Book,
+  BookInput,
+  BookLanguage,
+  BookStatus,
+  BooksBackupJson,
+} from "@/types/book";
 
 const GUEST_STORAGE_KEY = "pustaka_books_v1";
 const USER_CACHE_PREFIX = "pustaka_books_uid_";
@@ -49,6 +55,7 @@ export function clearGuestBooks(): void {
 }
 
 const VALID_STATUSES: BookStatus[] = ["want_to_buy", "want_to_read", "done"];
+const VALID_LANGUAGES: BookLanguage[] = ["id", "en", ""];
 
 export function sanitizeBook(raw: unknown): Book | null {
   if (!raw || typeof raw !== "object") return null;
@@ -85,6 +92,9 @@ export function sanitizeBook(raw: unknown): Book | null {
       typeof obj.openLibraryKey === "string"
         ? obj.openLibraryKey.trim().slice(0, 128)
         : "",
+    language: VALID_LANGUAGES.includes(obj.language as BookLanguage)
+      ? (obj.language as BookLanguage)
+      : "",
     status,
     note: typeof obj.note === "string" ? obj.note.trim().slice(0, 2000) : "",
     priceIdr,
@@ -115,6 +125,7 @@ export function createBookObject(input: BookInput): Book {
     coverUrl: input.coverUrl.trim().slice(0, 1000),
     isbn: (input.isbn ?? "").trim().slice(0, 32),
     openLibraryKey: (input.openLibraryKey ?? "").trim().slice(0, 128),
+    language: input.language ?? "",
     status: input.status,
     note: input.note.trim().slice(0, 2000),
     priceIdr: input.priceIdr,
@@ -133,6 +144,7 @@ export function toFirestorePayload(book: Book) {
     coverUrl: book.coverUrl,
     isbn: book.isbn ?? "",
     openLibraryKey: book.openLibraryKey ?? "",
+    language: book.language ?? "",
     status: book.status,
     note: book.note,
     priceIdr: book.priceIdr,

@@ -264,9 +264,16 @@ export function MyBooksClient({ locale, dict }: MyBooksClientProps) {
                     className="w-14 h-20"
                   />
                   <div className="min-w-0 flex-1 flex flex-col gap-1">
-                    <h2 className="font-title text-base font-semibold text-light-on-surface dark:text-dark-on-surface truncate">
-                      {book.title}
-                    </h2>
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <h2 className="font-title text-base font-semibold text-light-on-surface dark:text-dark-on-surface truncate">
+                        {book.title}
+                      </h2>
+                      {book.language && (
+                        <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold uppercase bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container shrink-0">
+                          {book.language}
+                        </span>
+                      )}
+                    </div>
                     {book.author && (
                       <p className="text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
                         {book.author}
