@@ -30,6 +30,25 @@ interface BookDetailClientProps {
 
 const STATUSES: BookStatus[] = ["want_to_buy", "want_to_read", "done"];
 
+function formatDescriptionParagraphs(raw: string): string[] {
+  const trimmed = raw.trim();
+  if (!trimmed) return [];
+  if (trimmed.includes("\n")) {
+    return trimmed
+      .split(/\n+/)
+      .map((p) => p.trim())
+      .filter(Boolean);
+  }
+  if (trimmed.length <= 420) return [trimmed];
+  const sentences = trimmed.split(/(?<=[.!?])\s+/);
+  if (sentences.length <= 3) return [trimmed];
+  const paragraphs: string[] = [];
+  for (let i = 0; i < sentences.length; i += 3) {
+    paragraphs.push(sentences.slice(i, i + 3).join(" "));
+  }
+  return paragraphs;
+}
+
 export function BookDetailClient({
   locale,
   bookId,
@@ -52,6 +71,7 @@ export function BookDetailClient({
   const [readDate, setReadDate] = useState("");
 
   const [editingInfo, setEditingInfo] = useState(false);
+  const [descExpanded, setDescExpanded] = useState(false);
   const [title, setTitle] = useState("");
   const [author, setAuthor] = useState("");
   const [coverUrl, setCoverUrl] = useState("");
@@ -311,9 +331,46 @@ export function BookDetailClient({
 
       {/* Description */}
       <section className="p-4 rounded-2xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden">
-        <p className="text-sm leading-relaxed text-light-on-surface dark:text-dark-on-surface whitespace-pre-line break-words [overflow-wrap:anywhere]">
-          {book.description || dict.detail.noDescription}
-        </p>
+        {(() => {
+          const paragraphs = formatDescriptionParagraphs(book.description || "");
+          if (paragraphs.length === 0) {
+            return (
+              <p className="text-sm leading-relaxed text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                {dict.detail.noDescription}
+              </p>
+            );
+          }
+          const isLong = (book.description || "").length > 480;
+          const visibleParagraphs =
+            isLong && !descExpanded ? paragraphs.slice(0, 1) : paragraphs;
+          return (
+            <div className="space-y-3">
+              {visibleParagraphs.map((para, idx) => (
+                <p
+                  key={idx}
+                  className="text-sm leading-[1.7] text-light-on-surface dark:text-dark-on-surface break-words [overflow-wrap:anywhere]"
+                >
+                  {para}
+                </p>
+              ))}
+              {isLong && (
+                <button
+                  type="button"
+                  onClick={() => setDescExpanded((v) => !v)}
+                  className="text-xs font-semibold text-light-primary dark:text-dark-primary hover:underline"
+                >
+                  {descExpanded
+                    ? locale === "id"
+                      ? "Tampilkan lebih sedikit"
+                      : "Show less"
+                    : locale === "id"
+                      ? "Baca selengkapnya"
+                      : "Read more"}
+                </button>
+              )}
+            </div>
+          );
+        })()}
       </section>
 
       {/* Store Search Buttons */}

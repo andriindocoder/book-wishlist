@@ -33,6 +33,22 @@ interface Props {
 
 const STATUSES: BookStatus[] = ["want_to_buy", "want_to_read", "done"];
 
+function formatParagraphs(raw: string): string[] {
+  const trimmed = raw.trim();
+  if (!trimmed) return [];
+  if (trimmed.includes("\n")) {
+    return trimmed.split(/\n+/).map((p) => p.trim()).filter(Boolean);
+  }
+  if (trimmed.length <= 420) return [trimmed];
+  const sentences = trimmed.split(/(?<=[.!?])\s+/);
+  if (sentences.length <= 3) return [trimmed];
+  const out: string[] = [];
+  for (let i = 0; i < sentences.length; i += 3) {
+    out.push(sentences.slice(i, i + 3).join(" "));
+  }
+  return out;
+}
+
 export function BookDetailScreen({
   book,
   stores,
@@ -50,6 +66,7 @@ export function BookDetailScreen({
   const [boughtDate, setBoughtDate] = useState(book.boughtDate ?? "");
   const [startReadDate, setStartReadDate] = useState(book.startReadDate ?? "");
   const [readDate, setReadDate] = useState(book.readDate ?? "");
+  const [descExpanded, setDescExpanded] = useState(false);
   const [savedFlag, setSavedFlag] = useState(false);
 
   function flashSaved() {
@@ -198,7 +215,33 @@ export function BookDetailScreen({
 
         {book.description ? (
           <View style={[styles.card, { backgroundColor: theme.cardLow, borderColor: theme.border }]}>
-            <Text style={{ color: theme.text, fontSize: 14, lineHeight: 20 }}>{book.description}</Text>
+            {(() => {
+              const paragraphs = formatParagraphs(book.description);
+              const isLong = book.description.length > 480;
+              const visible = isLong && !descExpanded ? paragraphs.slice(0, 1) : paragraphs;
+              return (
+                <View style={{ gap: 10 }}>
+                  {visible.map((p, idx) => (
+                    <Text key={idx} style={{ color: theme.text, fontSize: 14, lineHeight: 22 }}>
+                      {p}
+                    </Text>
+                  ))}
+                  {isLong && (
+                    <Pressable onPress={() => setDescExpanded((v) => !v)}>
+                      <Text style={{ color: theme.primary, fontSize: 12, fontWeight: "700" }}>
+                        {descExpanded
+                          ? lang === "id"
+                            ? "Tampilkan lebih sedikit"
+                            : "Show less"
+                          : lang === "id"
+                            ? "Baca selengkapnya"
+                            : "Read more"}
+                      </Text>
+                    </Pressable>
+                  )}
+                </View>
+              );
+            })()}
           </View>
         ) : null}
 
