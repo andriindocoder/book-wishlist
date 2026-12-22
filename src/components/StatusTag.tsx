@@ -11,11 +11,11 @@ interface StatusTagProps {
 
 const STATUS_STYLES: Record<BookStatus, string> = {
   want_to_buy:
-    "bg-amber-100 text-amber-900 border-amber-300/80 dark:bg-amber-950/70 dark:text-amber-200 dark:border-amber-800/70",
+    "bg-[#E63946]/12 text-[#B8202D] border-[#E63946]/35 dark:bg-[#E63946]/20 dark:text-[#FF9AA2] dark:border-[#E63946]/45",
   want_to_read:
-    "bg-emerald-100 text-emerald-900 border-emerald-300/80 dark:bg-emerald-950/70 dark:text-emerald-200 dark:border-emerald-800/70",
+    "bg-[#A8DADC]/55 text-[#1D3557] border-[#457B9D]/40 dark:bg-[#457B9D]/35 dark:text-[#F1FAEE] dark:border-[#A8DADC]/40",
   done:
-    "bg-slate-200/80 text-slate-800 border-slate-300 dark:bg-slate-800/80 dark:text-slate-200 dark:border-slate-700",
+    "bg-[#1D3557]/10 text-[#1D3557] border-[#1D3557]/25 dark:bg-[#F1FAEE]/15 dark:text-[#F1FAEE] dark:border-[#F1FAEE]/25",
 };
 
 export function StatusTag({ status, label, size = "sm" }: StatusTagProps) {

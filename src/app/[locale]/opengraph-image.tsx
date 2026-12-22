@@ -28,8 +28,8 @@ export default async function OpenGraphImage({
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "64px 72px",
-          backgroundColor: "#F9F9F7",
-          color: "#1A1C1B",
+          backgroundColor: "#F1FAEE",
+          color: "#1D3557",
           fontFamily: "sans-serif",
         }}
       >
@@ -39,8 +39,8 @@ export default async function OpenGraphImage({
               width: "56px",
               height: "56px",
               borderRadius: "14px",
-              backgroundColor: "#083428",
-              color: "#FFFFFF",
+              backgroundColor: "#1D3557",
+              color: "#F1FAEE",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -54,7 +54,7 @@ export default async function OpenGraphImage({
             style={{
               fontSize: "34px",
               fontWeight: 700,
-              color: "#083428",
+              color: "#1D3557",
             }}
           >
             {dict.app.name}
@@ -67,7 +67,7 @@ export default async function OpenGraphImage({
               fontSize: "54px",
               fontWeight: 700,
               lineHeight: 1.15,
-              color: "#1A1C1B",
+              color: "#1D3557",
             }}
           >
             {dict.landing.heroTitle}
@@ -76,7 +76,7 @@ export default async function OpenGraphImage({
             style={{
               fontSize: "26px",
               lineHeight: 1.4,
-              color: "#414845",
+              color: "#457B9D",
             }}
           >
             {dict.app.tagline}
@@ -89,7 +89,7 @@ export default async function OpenGraphImage({
             alignItems: "center",
             gap: "16px",
             fontSize: "22px",
-            color: "#083428",
+            color: "#E63946",
             fontWeight: 600,
           }}
         >
