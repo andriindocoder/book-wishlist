@@ -314,8 +314,8 @@ export function BookDetailClient({
       </section>
 
       {/* Description */}
-      <section className="p-4 rounded-2xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
-        <p className="text-sm leading-relaxed text-light-on-surface dark:text-dark-on-surface whitespace-pre-line">
+      <section className="p-4 rounded-2xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden">
+        <p className="text-sm leading-relaxed text-light-on-surface dark:text-dark-on-surface whitespace-pre-line break-words [overflow-wrap:anywhere]">
           {book.description || dict.detail.noDescription}
         </p>
       </section>
