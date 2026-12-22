@@ -31,7 +31,7 @@ import {
   promptPwaInstall,
   subscribePwaInstall,
 } from "@/lib/pwa";
-import { formatIdr, getTodayDateString } from "@/lib/stores";
+import { CURRENCIES, formatPrice, getTodayDateString } from "@/lib/stores";
 import type { BookStatus } from "@/types/book";
 
 interface MyBooksClientProps {
@@ -45,6 +45,8 @@ export function MyBooksClient({ locale, dict }: MyBooksClientProps) {
   const { theme, toggleTheme } = useTheme();
   const {
     books,
+    currency,
+    setCurrency,
     loading,
     syncing,
     isOffline,
@@ -266,7 +268,7 @@ export function MyBooksClient({ locale, dict }: MyBooksClientProps) {
           </div>
         ) : (
           filteredBooks.map((book) => {
-            const priceLabel = formatIdr(book.priceIdr);
+            const priceLabel = formatPrice(book.priceIdr, currency);
             const metaParts = [priceLabel, book.store].filter(Boolean);
             return (
               <div
@@ -500,6 +502,32 @@ export function MyBooksClient({ locale, dict }: MyBooksClientProps) {
                 {statusMessage}
               </p>
             )}
+
+            {/* Currency Selector */}
+            <div className="flex flex-col gap-1.5">
+              <span className="text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                {locale === "id" ? "Mata uang" : "Currency"}
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {CURRENCIES.map((c) => {
+                  const selected = currency === c.code;
+                  return (
+                    <button
+                      key={c.code}
+                      type="button"
+                      onClick={() => setCurrency(c.code)}
+                      className={`px-2.5 py-1 rounded-full text-xs font-mono font-medium border transition-colors ${
+                        selected
+                          ? "bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary border-transparent"
+                          : "bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border-light-outline-variant dark:border-dark-outline-variant"
+                      }`}
+                    >
+                      {c.symbol} {c.code}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
 
             {/* Install PWA & Language */}
             <div className="flex flex-col gap-2">

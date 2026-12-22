@@ -19,7 +19,7 @@ const STATUSES: BookStatus[] = ["want_to_buy", "want_to_read", "done"];
 
 export function AddBookClient({ locale, dict }: AddBookClientProps) {
   const router = useRouter();
-  const { addBook } = useBooks();
+  const { addBook, currency } = useBooks();
 
   const [query, setQuery] = useState("");
   const [searching, setSearching] = useState(false);
@@ -435,7 +435,7 @@ export function AddBookClient({ locale, dict }: AddBookClientProps) {
               htmlFor="book-price"
               className="text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant"
             >
-              {dict.add.fields.priceIdr}
+              {locale === "id" ? `Harga (${currency})` : `Price (${currency})`}
             </label>
             <input
               id="book-price"

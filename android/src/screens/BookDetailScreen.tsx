@@ -18,13 +18,14 @@ import {
   todayDateString,
 } from "../storage";
 import { Palette, type ThemeColors } from "../theme";
-import type { AppLocale, Book, BookLanguage, BookStatus, OnlineStore } from "../types";
+import type { AppLocale, Book, BookLanguage, BookStatus, CurrencyCode, OnlineStore } from "../types";
 
 interface Props {
   book: Book;
   stores: OnlineStore[];
   theme: ThemeColors;
   lang: AppLocale;
+  currency: CurrencyCode;
   onBack: () => void;
   onUpdate: (updated: Book) => void;
   onDelete: (id: string) => void;
@@ -37,6 +38,7 @@ export function BookDetailScreen({
   stores,
   theme,
   lang,
+  currency,
   onBack,
   onUpdate,
   onDelete,
@@ -130,7 +132,7 @@ export function BookDetailScreen({
             {book.author ? <Text style={{ color: theme.textMuted }}>{book.author}</Text> : null}
             {book.priceIdr !== null ? (
               <Text style={{ color: theme.primary, fontWeight: "700" }}>
-                {[formatIdr(book.priceIdr), book.store].filter(Boolean).join(" · ")}
+                {[formatIdr(book.priceIdr, currency), book.store].filter(Boolean).join(" · ")}
               </Text>
             ) : null}
           </View>
@@ -316,7 +318,7 @@ export function BookDetailScreen({
             value={priceText}
             onChangeText={setPriceText}
             keyboardType="numeric"
-            placeholder={lang === "id" ? "Harga (IDR)" : "Price (IDR)"}
+            placeholder={lang === "id" ? `Harga (${currency})` : `Price (${currency})`}
             placeholderTextColor={theme.textMuted}
             style={[styles.input, { flex: 1, backgroundColor: theme.card, borderColor: theme.border, color: theme.text }]}
           />

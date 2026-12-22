@@ -1,5 +1,15 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import type { Book, BookStatus, OnlineStore, OpenLibrarySearchItem } from "./types";
+import type { Book, BookStatus, CurrencyCode, OnlineStore, OpenLibrarySearchItem } from "./types";
+
+export const CURRENCIES: { code: CurrencyCode; symbol: string }[] = [
+  { code: "IDR", symbol: "Rp" },
+  { code: "USD", symbol: "$" },
+  { code: "SGD", symbol: "S$" },
+  { code: "MYR", symbol: "RM" },
+  { code: "EUR", symbol: "€" },
+  { code: "GBP", symbol: "£" },
+  { code: "JPY", symbol: "¥" },
+];
 
 const BOOKS_KEY = "pustakahq_books_v1";
 const USER_CACHE_PREFIX = "pustakahq_books_uid_";
@@ -78,21 +88,23 @@ export async function clearGuestBooks(): Promise<void> {
   await AsyncStorage.removeItem(BOOKS_KEY);
 }
 
-export async function loadPrefs(): Promise<{ dark: boolean; lang: "en" | "id" }> {
+export async function loadPrefs(): Promise<{ dark: boolean; lang: "en" | "id"; currency: CurrencyCode }> {
   try {
     const raw = await AsyncStorage.getItem(PREFS_KEY);
-    if (!raw) return { dark: false, lang: "en" };
+    if (!raw) return { dark: false, lang: "en", currency: "IDR" };
     const obj = JSON.parse(raw);
+    const cur = CURRENCIES.some((c) => c.code === obj.currency) ? (obj.currency as CurrencyCode) : "IDR";
     return {
       dark: Boolean(obj.dark),
       lang: obj.lang === "id" ? "id" : "en",
+      currency: cur,
     };
   } catch {
-    return { dark: false, lang: "en" };
+    return { dark: false, lang: "en", currency: "IDR" };
   }
 }
 
-export async function savePrefs(prefs: { dark: boolean; lang: "en" | "id" }) {
+export async function savePrefs(prefs: { dark: boolean; lang: "en" | "id"; currency: CurrencyCode }) {
   await AsyncStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
 }
 
@@ -100,11 +112,13 @@ export function todayDateString(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
-export function formatIdr(amount: number | null): string {
+export function formatIdr(amount: number | null, currency: CurrencyCode = "IDR"): string {
   if (amount === null || Number.isNaN(amount) || amount < 0) return "";
-  return `Rp ${Math.round(amount)
+  const cfg = CURRENCIES.find((c) => c.code === currency) ?? CURRENCIES[0];
+  const formatted = Math.round(amount)
     .toString()
-    .replace(/\B(?=(\d{3})+(?!\d))/g, ".")}`;
+    .replace(/\B(?=(\d{3})+(?!\d))/g, currency === "IDR" || currency === "EUR" ? "." : ",");
+  return `${cfg.symbol} ${formatted}`;
 }
 
 export function getGramediaUrl(title: string): string {

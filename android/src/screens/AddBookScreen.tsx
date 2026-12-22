@@ -12,11 +12,12 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { fetchOpenLibraryDetails, searchOpenLibrary, statusLabel } from "../storage";
 import type { ThemeColors } from "../theme";
-import type { AppLocale, BookLanguage, BookStatus, OpenLibrarySearchItem } from "../types";
+import type { AppLocale, BookLanguage, BookStatus, CurrencyCode, OpenLibrarySearchItem } from "../types";
 
 interface Props {
   theme: ThemeColors;
   lang: AppLocale;
+  currency: CurrencyCode;
   onBack: () => void;
   onSave: (data: {
     title: string;
@@ -35,7 +36,7 @@ interface Props {
 
 const STATUSES: BookStatus[] = ["want_to_buy", "want_to_read", "done"];
 
-export function AddBookScreen({ theme, lang, onBack, onSave }: Props) {
+export function AddBookScreen({ theme, lang, currency, onBack, onSave }: Props) {
   const [query, setQuery] = useState("");
   const [searching, setSearching] = useState(false);
   const [results, setResults] = useState<OpenLibrarySearchItem[]>([]);
@@ -263,7 +264,7 @@ export function AddBookScreen({ theme, lang, onBack, onSave }: Props) {
             value={priceText}
             onChangeText={setPriceText}
             keyboardType="numeric"
-            placeholder={lang === "id" ? "Harga (IDR)" : "Price (IDR)"}
+            placeholder={lang === "id" ? `Harga (${currency})` : `Price (${currency})`}
             placeholderTextColor={theme.textMuted}
             style={[styles.input, { flex: 1, backgroundColor: theme.card, borderColor: theme.border, color: theme.text }]}
           />

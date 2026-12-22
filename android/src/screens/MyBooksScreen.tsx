@@ -15,10 +15,10 @@ import { Ionicons } from "@expo/vector-icons";
 import * as DocumentPicker from "expo-document-picker";
 import * as FileSystem from "expo-file-system/legacy";
 import * as Sharing from "expo-sharing";
-import { formatIdr, statusLabel, todayDateString } from "../storage";
+import { CURRENCIES, formatIdr, statusLabel, todayDateString } from "../storage";
 import type { User } from "../firebase";
 import { Palette, type ThemeColors } from "../theme";
-import type { AppLocale, Book, BookStatus } from "../types";
+import type { AppLocale, Book, BookStatus, CurrencyCode } from "../types";
 
 interface Props {
   books: Book[];
@@ -27,8 +27,10 @@ interface Props {
   theme: ThemeColors;
   dark: boolean;
   lang: AppLocale;
+  currency: CurrencyCode;
   onToggleTheme: () => void;
   onToggleLang: () => void;
+  onChangeCurrency: (code: CurrencyCode) => void;
   onSignIn: () => Promise<void>;
   onSignOut: () => Promise<void>;
   onCycleStatus: (id: string) => void;
@@ -61,8 +63,10 @@ export function MyBooksScreen({
   theme,
   dark,
   lang,
+  currency,
   onToggleTheme,
   onToggleLang,
+  onChangeCurrency,
   onSignIn,
   onSignOut,
   onCycleStatus,
@@ -225,7 +229,7 @@ export function MyBooksScreen({
           </View>
         }
         renderItem={({ item }) => {
-          const priceStr = formatIdr(item.priceIdr);
+          const priceStr = formatIdr(item.priceIdr, currency);
           const meta = [priceStr, item.store].filter(Boolean).join(" · ");
           const tagC = statusColors(item.status, false, theme);
 
@@ -356,6 +360,34 @@ export function MyBooksScreen({
                   </Text>
                 </Pressable>
               )}
+            </View>
+
+            <View style={{ gap: 6 }}>
+              <Text style={{ color: theme.textMuted, fontSize: 12 }}>
+                {lang === "id" ? "Mata uang" : "Currency"}
+              </Text>
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+                {CURRENCIES.map((c) => {
+                  const sel = currency === c.code;
+                  return (
+                    <Pressable
+                      key={c.code}
+                      onPress={() => onChangeCurrency(c.code)}
+                      style={[
+                        styles.pill,
+                        {
+                          backgroundColor: sel ? theme.primary : theme.cardLow,
+                          borderColor: sel ? theme.primary : theme.border,
+                        },
+                      ]}
+                    >
+                      <Text style={{ color: sel ? theme.onPrimary : theme.text, fontSize: 12, fontWeight: "600" }}>
+                        {c.symbol} {c.code}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
             </View>
 
             <Pressable onPress={handleExport} style={[styles.menuBtn, { borderColor: theme.border }]}>

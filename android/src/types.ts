@@ -1,6 +1,7 @@
 export type BookStatus = "want_to_buy" | "want_to_read" | "done";
 export type BookLanguage = "" | "id" | "en";
 export type AppLocale = "en" | "id";
+export type CurrencyCode = "IDR" | "USD" | "SGD" | "MYR" | "EUR" | "GBP" | "JPY";
 
 export interface Book {
   id: string;

@@ -27,12 +27,16 @@ import {
   signOutUser,
 } from "@/lib/firebase";
 import {
+  CURRENCIES,
   DEFAULT_ONLINE_STORES,
   deleteFirestoreStore,
   fetchFirestoreStores,
+  loadLocalCurrency,
   loadLocalStores,
+  saveLocalCurrency,
   saveLocalStores,
   upsertFirestoreStore,
+  type CurrencyCode,
 } from "@/lib/stores";
 import type { Book, BookInput } from "@/types/book";
 import type { OnlineStore } from "@/types/store";
@@ -42,6 +46,8 @@ const ADMIN_EMAIL = (process.env.NEXT_PUBLIC_ADMIN_EMAIL || "").trim().toLowerCa
 interface BooksContextValue {
   books: Book[];
   stores: OnlineStore[];
+  currency: CurrencyCode;
+  setCurrency: (code: CurrencyCode) => void;
   loading: boolean;
   syncing: boolean;
   isOffline: boolean;
@@ -69,6 +75,7 @@ function sortByUpdatedDesc(items: Book[]): Book[] {
 export function BooksProvider({ children }: { children: ReactNode }) {
   const [books, setBooks] = useState<Book[]>([]);
   const [stores, setStores] = useState<OnlineStore[]>(DEFAULT_ONLINE_STORES);
+  const [currency, setCurrencyState] = useState<CurrencyCode>("IDR");
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
   const [user, setUser] = useState<User | null>(null);
@@ -79,6 +86,7 @@ export function BooksProvider({ children }: { children: ReactNode }) {
   );
 
   useEffect(() => {
+    setCurrencyState(loadLocalCurrency());
     setStores(loadLocalStores());
     const client = getFirebaseClient();
     if (!client) return;
@@ -298,6 +306,12 @@ export function BooksProvider({ children }: { children: ReactNode }) {
     [user]
   );
 
+  const setCurrency = useCallback((code: CurrencyCode) => {
+    if (!CURRENCIES.some((c) => c.code === code)) return;
+    setCurrencyState(code);
+    saveLocalCurrency(code);
+  }, []);
+
   const saveStore = useCallback(async (store: OnlineStore) => {
     const stamped: OnlineStore = {
       ...store,
@@ -336,6 +350,8 @@ export function BooksProvider({ children }: { children: ReactNode }) {
       value={{
         books,
         stores,
+        currency,
+        setCurrency,
         loading,
         syncing,
         isOffline,

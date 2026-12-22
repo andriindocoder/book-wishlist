@@ -17,7 +17,7 @@ import { StatusTag } from "@/components/StatusTag";
 import { formatTemplate, type Dictionary, type Locale } from "@/i18n";
 import {
   buildStoreSearchUrl,
-  formatIdr,
+  formatPrice,
   getTodayDateString,
 } from "@/lib/stores";
 import type { BookLanguage, BookStatus } from "@/types/book";
@@ -36,7 +36,7 @@ export function BookDetailClient({
   dict,
 }: BookDetailClientProps) {
   const router = useRouter();
-  const { getBook, stores, loading, updateBook, deleteBook } = useBooks();
+  const { getBook, stores, currency, loading, updateBook, deleteBook } = useBooks();
   const book = getBook(bookId);
 
   const [status, setStatus] = useState<BookStatus>("want_to_buy");
@@ -253,7 +253,7 @@ export function BookDetailClient({
           )}
           {book.priceIdr !== null && (
             <p className="font-mono text-sm font-medium text-light-primary dark:text-dark-primary tabular-nums pt-1">
-              {formatIdr(book.priceIdr)}
+              {formatPrice(book.priceIdr, currency)}
               {book.store ? ` · ${book.store}` : ""}
             </p>
           )}
@@ -516,7 +516,7 @@ export function BookDetailClient({
               htmlFor="detail-price"
               className="text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant"
             >
-              {dict.add.fields.priceIdr}
+              {locale === "id" ? `Harga (${currency})` : `Price (${currency})`}
             </label>
             <input
               id="detail-price"

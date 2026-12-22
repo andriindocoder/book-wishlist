@@ -26,7 +26,7 @@ import {
   todayDateString,
 } from "./src/storage";
 import { DarkTheme, LightTheme, Palette } from "./src/theme";
-import type { AppLocale, Book, OnlineStore } from "./src/types";
+import type { AppLocale, Book, CurrencyCode, OnlineStore } from "./src/types";
 import { MyBooksScreen } from "./src/screens/MyBooksScreen";
 import { AddBookScreen } from "./src/screens/AddBookScreen";
 import { BookDetailScreen } from "./src/screens/BookDetailScreen";
@@ -43,6 +43,7 @@ export default function App() {
   const [syncing, setSyncing] = useState(false);
   const [dark, setDark] = useState(false);
   const [lang, setLang] = useState<AppLocale>("en");
+  const [currency, setCurrency] = useState<CurrencyCode>("IDR");
   const [screen, setScreen] = useState<Screen>({ name: "books" });
   const [showSplash, setShowSplash] = useState(true);
   const splashOpacity = useRef(new Animated.Value(1)).current;
@@ -53,6 +54,7 @@ export default function App() {
       if (!mounted) return;
       setDark(prefs.dark);
       setLang(prefs.lang);
+      setCurrency(prefs.currency);
     });
     loadLocalStores().then((localStores) => {
       if (mounted) setStores(localStores);
@@ -125,13 +127,18 @@ export default function App() {
   function handleToggleTheme() {
     const next = !dark;
     setDark(next);
-    savePrefs({ dark: next, lang });
+    savePrefs({ dark: next, lang, currency });
   }
 
   function handleToggleLang() {
     const next: AppLocale = lang === "en" ? "id" : "en";
     setLang(next);
-    savePrefs({ dark, lang: next });
+    savePrefs({ dark, lang: next, currency });
+  }
+
+  function handleChangeCurrency(next: CurrencyCode) {
+    setCurrency(next);
+    savePrefs({ dark, lang, currency: next });
   }
 
   function updateAllBooks(next: Book[]) {
@@ -180,8 +187,10 @@ export default function App() {
             theme={theme}
             dark={dark}
             lang={lang}
+            currency={currency}
             onToggleTheme={handleToggleTheme}
             onToggleLang={handleToggleLang}
+            onChangeCurrency={handleChangeCurrency}
             onSignIn={async () => {
               await loginWithGoogle();
             }}
@@ -209,6 +218,7 @@ export default function App() {
           <AddBookScreen
             theme={theme}
             lang={lang}
+            currency={currency}
             onBack={() => setScreen({ name: "books" })}
             onSave={(data) => {
               const now = new Date().toISOString();
@@ -250,6 +260,7 @@ export default function App() {
             stores={stores}
             theme={theme}
             lang={lang}
+            currency={currency}
             onBack={() => setScreen({ name: "books" })}
             onUpdate={(updated) => {
               const stamped = { ...updated, updatedAt: new Date().toISOString() };

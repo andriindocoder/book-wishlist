@@ -11,6 +11,45 @@ import {
 import type { OnlineStore } from "@/types/store";
 
 const STORES_CACHE_KEY = "pustaka_stores_v1";
+const CURRENCY_KEY = "pustaka_currency_v1";
+
+export type CurrencyCode = "IDR" | "USD" | "SGD" | "MYR" | "EUR" | "GBP" | "JPY";
+
+export const CURRENCIES: { code: CurrencyCode; symbol: string; locale: string }[] = [
+  { code: "IDR", symbol: "Rp", locale: "id-ID" },
+  { code: "USD", symbol: "$", locale: "en-US" },
+  { code: "SGD", symbol: "S$", locale: "en-SG" },
+  { code: "MYR", symbol: "RM", locale: "ms-MY" },
+  { code: "EUR", symbol: "€", locale: "en-IE" },
+  { code: "GBP", symbol: "£", locale: "en-GB" },
+  { code: "JPY", symbol: "¥", locale: "ja-JP" },
+];
+
+export function loadLocalCurrency(): CurrencyCode {
+  if (typeof window === "undefined") return "IDR";
+  try {
+    const val = window.localStorage.getItem(CURRENCY_KEY) as CurrencyCode | null;
+    return CURRENCIES.some((c) => c.code === val) ? (val as CurrencyCode) : "IDR";
+  } catch {
+    return "IDR";
+  }
+}
+
+export function saveLocalCurrency(code: CurrencyCode): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(CURRENCY_KEY, code);
+  } catch {
+    // Ignore
+  }
+}
+
+export function formatPrice(amount: number | null, currency: CurrencyCode = "IDR"): string {
+  if (amount === null || Number.isNaN(amount) || amount < 0) return "";
+  const cfg = CURRENCIES.find((c) => c.code === currency) ?? CURRENCIES[0];
+  const formatted = new Intl.NumberFormat(cfg.locale).format(Math.round(amount));
+  return `${cfg.symbol} ${formatted}`;
+}
 
 export const DEFAULT_ONLINE_STORES: OnlineStore[] = [
   {
