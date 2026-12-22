@@ -1,0 +1,153 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users/{userId}/books
+    // Document ID: {bookId}
+    // Access: Private to the authenticated owner (request.auth.uid == userId)
+    //
+    // Fields:
+    //   - title: string (required, 1..300 chars) - Book title
+    //   - author: string (required, 0..200 chars) - Book author(s)
+    //   - description: string (required, 0..5000 chars) - Book synopsis/description
+    //   - coverUrl: string (required, 0..1000 chars) - Cover image URL or empty string
+    //   - isbn: string (optional, 0..32 chars) - ISBN-10 or ISBN-13
+    //   - openLibraryKey: string (optional, 0..128 chars) - Open Library work/edition key
+    //   - status: string (required, enum: 'want_to_buy' | 'want_to_read' | 'done')
+    //   - note: string (required, 0..2000 chars) - Personal notes
+    //   - priceIdr: null | number (required key, int or float, 0..1000000000) - Price in IDR
+    //   - store: string (required, 0..100 chars) - Store or marketplace name
+    //   - priceDate: string (required, 0..32 chars) - Date price was recorded
+    //   - createdAt: string (required, 1..64 chars, immutable on update) - Creation timestamp string
+    //   - updatedAt: string (required, 1..64 chars) - Last update timestamp string
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the request is from an authenticated user
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user owns the path's userId
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Validate that all required fields are present
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    // Validate that no extraneous fields are present
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    // Validate a required string field's type and length bounds
+    function validStringLength(data, field, minLen, maxLen) {
+      return data[field] is string &&
+             data[field].size() >= minLen &&
+             data[field].size() <= maxLen;
+    }
+
+    // Validate an optional string field (omitted, or string within length bounds)
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) ||
+             (data[field] is string &&
+              data[field].size() >= minLen &&
+              data[field].size() <= maxLen);
+    }
+
+    // Validate a nullable numeric field within inclusive bounds
+    function isValidNullableNumberRange(val, minVal, maxVal) {
+      return val == null ||
+             ((val is int || val is float) &&
+              val >= minVal &&
+              val <= maxVal);
+    }
+
+    // Ensure specified fields cannot be modified on update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidBook(data) {
+      let requiredFields = [
+        'title',
+        'author',
+        'description',
+        'coverUrl',
+        'status',
+        'note',
+        'priceIdr',
+        'store',
+        'priceDate',
+        'createdAt',
+        'updatedAt'
+      ];
+      let allowedFields = [
+        'title',
+        'author',
+        'description',
+        'coverUrl',
+        'isbn',
+        'openLibraryKey',
+        'status',
+        'note',
+        'priceIdr',
+        'store',
+        'priceDate',
+        'createdAt',
+        'updatedAt'
+      ];
+      let validStatuses = ['want_to_buy', 'want_to_read', 'done'];
+
+      return hasRequiredFields(data, requiredFields) &&
+             hasOnlyAllowedFields(data, allowedFields) &&
+             validStringLength(data, 'title', 1, 300) &&
+             validStringLength(data, 'author', 0, 200) &&
+             validStringLength(data, 'description', 0, 5000) &&
+             validStringLength(data, 'coverUrl', 0, 1000) &&
+             isValidOptionalString(data, 'isbn', 0, 32) &&
+             isValidOptionalString(data, 'openLibraryKey', 0, 128) &&
+             data.status is string &&
+             data.status in validStatuses &&
+             validStringLength(data, 'note', 0, 2000) &&
+             isValidNullableNumberRange(data.priceIdr, 0, 1000000000) &&
+             validStringLength(data, 'store', 0, 100) &&
+             validStringLength(data, 'priceDate', 0, 32) &&
+             validStringLength(data, 'createdAt', 1, 64) &&
+             validStringLength(data, 'updatedAt', 1, 64);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /users/{userId}/books/{bookId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidBook(request.resource.data);
+      allow update: if isOwner(userId) &&
+                       isValidBook(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['createdAt']);
+      allow delete: if isOwner(userId);
+    }
+
+    // Default deny all other paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

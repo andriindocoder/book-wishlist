@@ -1,0 +1,116 @@
+{
+  "app": {
+    "name": "Pustaka",
+    "tagline": "Daftar buku simpel dan privat",
+    "description": "Simpan buku yang ingin dibeli, ingin dibaca, atau sudah selesai. Cek harga di toko buku Indonesia, gunakan offline tanpa login, dan sinkronkan dengan Google.",
+    "seoTitle": "Pustaka — Daftar Keinginan Buku & Pelacak Bacaan PWA",
+    "seoDescription": "Aplikasi web PWA simpel dan privat untuk daftar buku. Catat buku yang ingin dibeli, ingin dibaca, atau selesai. Cari di Open Library, cek harga Gramedia & Tokopedia, bisa offline."
+  },
+  "nav": {
+    "myBooks": "Buku Saya",
+    "addBook": "Tambah Buku",
+    "back": "Kembali",
+    "toggleTheme": "Ubah mode gelap",
+    "switchLanguage": "English",
+    "menu": "Menu",
+    "close": "Tutup"
+  },
+  "landing": {
+    "badge": "PWA siap offline",
+    "heroTitle": "Tempat tenang untuk daftar buku yang ingin dibeli dan dibaca.",
+    "heroSubtitle": "Tanpa fitur berlebihan, tanpa linimasa sosial, tanpa rating. Simpan buku dalam 30 detik, cek harga di Gramedia atau Tokopedia, dan buka daftar Anda bahkan saat offline.",
+    "startWithoutLogin": "Buka Buku Saya",
+    "startHint": "Langsung bisa dipakai di perangkat ini — tanpa perlu login.",
+    "signInGoogle": "Masuk dengan Google",
+    "continueSignedIn": "Lanjutkan sebagai {{name}}",
+    "syncNote": "Masuk kapan saja untuk sinkronisasi antar perangkat dengan Firestore.",
+    "features": {
+      "fast": {
+        "title": "Di bawah 30 detik",
+        "desc": "Cari judul atau ISBN lewat Open Library, atau ketik manual buku Indonesia."
+      },
+      "prices": {
+        "title": "Tautan toko lokal",
+        "desc": "Langsung cari di Gramedia atau Tokopedia lalu catat harga Rupiah yang Anda temukan."
+      },
+      "offline": {
+        "title": "Offline & portabel",
+        "desc": "Pasang sebagai aplikasi, lihat daftar saat offline, dan ekspor/impor data JSON."
+      }
+    },
+    "previewTitle": "Buku Saya"
+  },
+  "books": {
+    "searchPlaceholder": "Cari judul atau penulis...",
+    "tabs": {
+      "want_to_buy": "Ingin Dibeli",
+      "want_to_read": "Ingin Dibaca",
+      "done": "Selesai"
+    },
+    "addButton": "Tambah buku",
+    "emptyTab": "Belum ada buku di daftar ini.",
+    "emptySearch": "Tidak ada buku yang cocok dengan pencarian.",
+    "emptyCta": "Tambah buku pertama",
+    "offlineNotice": "Anda sedang offline. Menampilkan buku yang tersimpan di perangkat ini.",
+    "localModeBadge": "Perangkat lokal",
+    "syncedBadge": "Tersinkron",
+    "syncing": "Menyinkronkan...",
+    "installApp": "Pasang aplikasi",
+    "iosInstallHint": "Di iPhone/iPad: ketuk Bagikan, lalu \"Tambah ke Layar Utama\"."
+  },
+  "add": {
+    "title": "Tambah Buku",
+    "searchLabel": "Cari judul atau ISBN",
+    "searchPlaceholder": "cth. Laut Bercerita atau 9786024246945",
+    "searchButton": "Cari",
+    "searching": "Mencari di Open Library...",
+    "noResults": "Tidak ditemukan di Open Library. Isi detail buku di bawah.",
+    "searchError": "Open Library sedang tidak dapat dijangkau. Anda tetap bisa mengisi detail secara manual.",
+    "resultsHeading": "Pilih hasil untuk mengisi otomatis",
+    "manualHeading": "Detail buku",
+    "loadingDetails": "Memuat deskripsi...",
+    "fields": {
+      "title": "Judul",
+      "titleRequired": "Judul wajib diisi",
+      "author": "Penulis",
+      "coverUrl": "Tautan gambar sampul",
+      "coverPreview": "Pratinjau sampul",
+      "description": "Deskripsi",
+      "status": "Status",
+      "note": "Catatan",
+      "notePlaceholder": "Ide hadiah, edisi, rekomendasi...",
+      "priceIdr": "Harga (IDR)",
+      "store": "Toko",
+      "priceDate": "Tanggal harga"
+    },
+    "saveButton": "Simpan buku",
+    "saving": "Menyimpan..."
+  },
+  "detail": {
+    "checkGramedia": "Cek di Gramedia",
+    "checkTokopedia": "Tidak ada? Cek Tokopedia",
+    "priceSection": "Harga & Toko",
+    "pricePlaceholder": "cth. 115000",
+    "storePlaceholder": "cth. Gramedia, Tokopedia",
+    "savePrice": "Simpan perubahan",
+    "savedToast": "Tersimpan",
+    "deleteBook": "Hapus buku",
+    "confirmDelete": "Hapus \"{{title}}\" dari daftar buku Anda?",
+    "notFound": "Buku tidak ditemukan.",
+    "backToList": "Kembali ke Buku Saya",
+    "noDescription": "Belum ada deskripsi.",
+    "editDetails": "Ubah detail",
+    "cancelEdit": "Batal"
+  },
+  "account": {
+    "signedInAs": "Masuk sebagai {{name}}",
+    "guestMode": "Penyimpanan lokal (belum masuk)",
+    "signInGoogle": "Masuk dengan Google",
+    "signOut": "Keluar",
+    "firebaseNotConfigured": "Firebase belum dikonfigurasi. Menggunakan penyimpanan perangkat lokal.",
+    "exportJson": "Ekspor JSON",
+    "importJson": "Impor JSON",
+    "importSuccess": "Berhasil mengimpor {{count}} buku.",
+    "importError": "File JSON tidak valid. Gunakan file cadangan Pustaka."
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "app": {
+    "name": "Pustaka",
+    "tagline": "Simple, private book wishlist",
+    "description": "Save books you want to buy, want to read, or finished. Compare Indonesian store prices, use offline without signing in, and optionally sync with Google.",
+    "seoTitle": "Pustaka — Simple Book Wishlist & Reading Tracker PWA",
+    "seoDescription": "A fast, private book wishlist PWA. Track books you want to buy, want to read, or finished. Search Open Library, check Gramedia & Tokopedia prices, and use offline."
+  },
+  "nav": {
+    "myBooks": "My Books",
+    "addBook": "Add Book",
+    "back": "Back",
+    "toggleTheme": "Toggle dark mode",
+    "switchLanguage": "Bahasa Indonesia",
+    "menu": "Menu",
+    "close": "Close"
+  },
+  "landing": {
+    "badge": "Offline-ready PWA",
+    "heroTitle": "Your quiet place for books to buy and read.",
+    "heroSubtitle": "No clutter, no social feed, no ratings. Save a book in under 30 seconds, check prices on Gramedia or Tokopedia, and keep your list even offline.",
+    "startWithoutLogin": "Open My Books",
+    "startHint": "Works immediately on this device — no sign-in required.",
+    "signInGoogle": "Sign in with Google",
+    "continueSignedIn": "Continue as {{name}}",
+    "syncNote": "Sign in anytime to sync across devices with Firestore.",
+    "features": {
+      "fast": {
+        "title": "Under 30 seconds",
+        "desc": "Search by title or ISBN via Open Library, or type any Indonesian title manually."
+      },
+      "prices": {
+        "title": "Local store links",
+        "desc": "Jump straight to Gramedia or Tokopedia search and record the IDR price you found."
+      },
+      "offline": {
+        "title": "Offline & portable",
+        "desc": "Install as an app, view your list offline, and export or import your library as JSON."
+      }
+    },
+    "previewTitle": "My Books"
+  },
+  "books": {
+    "searchPlaceholder": "Search title or author...",
+    "tabs": {
+      "want_to_buy": "Want to Buy",
+      "want_to_read": "Want to Read",
+      "done": "Done"
+    },
+    "addButton": "Add book",
+    "emptyTab": "No books in this list yet.",
+    "emptySearch": "No books match your search.",
+    "emptyCta": "Add your first book",
+    "offlineNotice": "You are offline. Showing your saved books from this device.",
+    "localModeBadge": "Local device",
+    "syncedBadge": "Synced",
+    "syncing": "Syncing...",
+    "installApp": "Install app",
+    "iosInstallHint": "On iPhone/iPad: tap Share, then \"Add to Home Screen\"."
+  },
+  "add": {
+    "title": "Add Book",
+    "searchLabel": "Find by title or ISBN",
+    "searchPlaceholder": "e.g. Laut Bercerita or 9786024246945",
+    "searchButton": "Search",
+    "searching": "Searching Open Library...",
+    "noResults": "No matches on Open Library. Type the book details below.",
+    "searchError": "Could not reach Open Library right now. You can still enter details manually.",
+    "resultsHeading": "Pick a result to autofill",
+    "manualHeading": "Book details",
+    "loadingDetails": "Loading description...",
+    "fields": {
+      "title": "Title",
+      "titleRequired": "Title is required",
+      "author": "Author",
+      "coverUrl": "Cover image link",
+      "coverPreview": "Cover preview",
+      "description": "Description",
+      "status": "Status",
+      "note": "Note",
+      "notePlaceholder": "Gift idea, edition, recommendation...",
+      "priceIdr": "Price (IDR)",
+      "store": "Store",
+      "priceDate": "Price date"
+    },
+    "saveButton": "Save book",
+    "saving": "Saving..."
+  },
+  "detail": {
+    "checkGramedia": "Check on Gramedia",
+    "checkTokopedia": "Not there? Check Tokopedia",
+    "priceSection": "Price & Store",
+    "pricePlaceholder": "e.g. 115000",
+    "storePlaceholder": "e.g. Gramedia, Tokopedia",
+    "savePrice": "Save changes",
+    "savedToast": "Saved",
+    "deleteBook": "Delete book",
+    "confirmDelete": "Delete \"{{title}}\" from your wishlist?",
+    "notFound": "Book not found.",
+    "backToList": "Back to My Books",
+    "noDescription": "No description added.",
+    "editDetails": "Edit details",
+    "cancelEdit": "Cancel"
+  },
+  "account": {
+    "signedInAs": "Signed in as {{name}}",
+    "guestMode": "Using local storage (not signed in)",
+    "signInGoogle": "Sign in with Google",
+    "signOut": "Sign out",
+    "firebaseNotConfigured": "Firebase is not configured yet. Using local device storage.",
+    "exportJson": "Export JSON",
+    "importJson": "Import JSON",
+    "importSuccess": "Imported {{count}} book(s).",
+    "importError": "Invalid JSON file. Expected a Pustaka backup file."
+  }
+}

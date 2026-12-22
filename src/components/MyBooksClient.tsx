@@ -1,0 +1,424 @@
+"use client";
+
+import Link from "next/link";
+import {
+  BookOpen,
+  ChevronRight,
+  Download,
+  Globe,
+  LogIn,
+  LogOut,
+  Menu,
+  Moon,
+  Plus,
+  Search,
+  Smartphone,
+  Sun,
+  Upload,
+  WifiOff,
+  X,
+} from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { BookCover } from "@/components/BookCover";
+import { useBooks } from "@/components/BooksProvider";
+import { useTheme } from "@/components/ThemeProvider";
+import { formatTemplate, type Dictionary, type Locale } from "@/i18n";
+import {
+  isPwaInstallable,
+  promptPwaInstall,
+  subscribePwaInstall,
+} from "@/lib/pwa";
+import { formatIdr } from "@/lib/stores";
+import type { BookStatus } from "@/types/book";
+
+interface MyBooksClientProps {
+  locale: Locale;
+  dict: Dictionary;
+}
+
+const TABS: BookStatus[] = ["want_to_buy", "want_to_read", "done"];
+
+export function MyBooksClient({ locale, dict }: MyBooksClientProps) {
+  const { theme, toggleTheme } = useTheme();
+  const {
+    books,
+    loading,
+    syncing,
+    isOffline,
+    user,
+    firebaseReady,
+    signIn,
+    signOut,
+    exportJson,
+    importJson,
+  } = useBooks();
+
+  const [activeTab, setActiveTab] = useState<BookStatus>("want_to_buy");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [canInstallPwa, setCanInstallPwa] = useState(false);
+  const [iosHint, setIosHint] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const otherLocale: Locale = locale === "id" ? "en" : "id";
+
+  useEffect(() => {
+    setCanInstallPwa(isPwaInstallable());
+    return subscribePwaInstall(() => {
+      setCanInstallPwa(isPwaInstallable());
+    });
+  }, []);
+
+  const filteredBooks = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return books.filter((book) => {
+      if (book.status !== activeTab) return false;
+      if (!q) return true;
+      return (
+        book.title.toLowerCase().includes(q) ||
+        book.author.toLowerCase().includes(q)
+      );
+    });
+  }, [books, activeTab, searchQuery]);
+
+  async function handleImportChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const count = await importJson(text);
+      setStatusMessage(formatTemplate(dict.account.importSuccess, { count }));
+    } catch {
+      setStatusMessage(dict.account.importError);
+    } finally {
+      e.target.value = "";
+    }
+  }
+
+  async function handleInstallClick() {
+    const result = await promptPwaInstall();
+    if (result === "ios_instructions") {
+      setIosHint(true);
+    }
+  }
+
+  return (
+    <div className="min-h-screen flex flex-col max-w-md mx-auto px-5 pt-4 pb-24 gap-5">
+      {/* Top Header */}
+      <header className="flex items-center justify-between gap-3">
+        <Link href={`/${locale}`} className="flex items-center gap-2.5">
+          <BookOpen
+            className="w-6 h-6 text-light-primary dark:text-dark-primary"
+            aria-hidden="true"
+          />
+          <h1 className="font-headline text-2xl font-bold text-light-on-surface dark:text-dark-on-surface">
+            {dict.nav.myBooks}
+          </h1>
+        </Link>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={dict.nav.toggleTheme}
+            className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors"
+          >
+            {theme === "dark" ? (
+              <Sun className="w-5 h-5" aria-hidden="true" />
+            ) : (
+              <Moon className="w-5 h-5" aria-hidden="true" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setStatusMessage(null);
+              setMenuOpen(true);
+            }}
+            aria-label={dict.nav.menu}
+            className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors"
+          >
+            <Menu className="w-5 h-5" aria-hidden="true" />
+          </button>
+        </div>
+      </header>
+
+      {/* Offline Banner */}
+      {isOffline && (
+        <div className="px-3.5 py-2.5 rounded-xl bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container text-xs font-medium flex items-center gap-2">
+          <WifiOff className="w-4 h-4 shrink-0" aria-hidden="true" />
+          <span>{dict.books.offlineNotice}</span>
+        </div>
+      )}
+
+      {/* Search Box */}
+      <label className="w-full relative flex items-center">
+        <span className="sr-only">{dict.books.searchPlaceholder}</span>
+        <Search
+          className="w-5 h-5 text-light-on-surface-variant dark:text-dark-on-surface-variant absolute left-3.5 pointer-events-none"
+          aria-hidden="true"
+        />
+        <input
+          type="search"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder={dict.books.searchPlaceholder}
+          className="w-full min-h-[48px] pl-11 pr-4 py-2.5 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant text-base focus:outline-none focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary"
+        />
+      </label>
+
+      {/* Tabs */}
+      <div
+        role="tablist"
+        aria-label={dict.nav.myBooks}
+        className="grid grid-cols-3 gap-1 p-1 rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant"
+      >
+        {TABS.map((status) => {
+          const selected = activeTab === status;
+          return (
+            <button
+              key={status}
+              role="tab"
+              type="button"
+              aria-selected={selected}
+              onClick={() => setActiveTab(status)}
+              className={`min-h-[40px] px-2 py-1.5 rounded-full text-[13px] font-medium transition-colors ${
+                selected
+                  ? "bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary"
+                  : "text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface"
+              }`}
+            >
+              {dict.books.tabs[status]}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Book List */}
+      <main className="flex-1 flex flex-col gap-3">
+        {loading ? (
+          <div className="py-12 text-center text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            {dict.books.syncing}
+          </div>
+        ) : filteredBooks.length === 0 ? (
+          <div className="p-8 rounded-2xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-center flex flex-col items-center gap-3">
+            <BookOpen
+              className="w-8 h-8 text-light-on-surface-variant dark:text-dark-on-surface-variant opacity-60"
+              aria-hidden="true"
+            />
+            <p className="text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              {searchQuery.trim()
+                ? dict.books.emptySearch
+                : dict.books.emptyTab}
+            </p>
+            {!searchQuery.trim() && (
+              <Link
+                href={`/${locale}/add`}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary text-sm font-medium"
+              >
+                <Plus className="w-4 h-4" aria-hidden="true" />
+                <span>{dict.books.emptyCta}</span>
+              </Link>
+            )}
+          </div>
+        ) : (
+          filteredBooks.map((book) => {
+            const priceLabel = formatIdr(book.priceIdr);
+            const metaParts = [priceLabel, book.store].filter(Boolean);
+            return (
+              <Link
+                key={book.id}
+                href={`/${locale}/books/${book.id}`}
+                className="w-full p-3 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex items-center gap-4 hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors"
+              >
+                <BookCover
+                  src={book.coverUrl}
+                  alt={book.title}
+                  className="w-14 h-20"
+                />
+                <div className="min-w-0 flex-1 flex flex-col gap-1">
+                  <h2 className="font-title text-base font-semibold text-light-on-surface dark:text-dark-on-surface truncate">
+                    {book.title}
+                  </h2>
+                  {book.author && (
+                    <p className="text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
+                      {book.author}
+                    </p>
+                  )}
+                  {metaParts.length > 0 && (
+                    <span className="font-mono text-xs text-light-primary dark:text-dark-primary tabular-nums truncate">
+                      {metaParts.join(" · ")}
+                    </span>
+                  )}
+                </div>
+                <ChevronRight
+                  className="w-5 h-5 text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0"
+                  aria-hidden="true"
+                />
+              </Link>
+            );
+          })
+        )}
+      </main>
+
+      {/* Bottom Sticky Add Button */}
+      <div className="fixed bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-light-surface via-light-surface/95 to-transparent dark:from-dark-surface dark:via-dark-surface/95 pointer-events-none">
+        <div className="max-w-md mx-auto pointer-events-auto">
+          <Link
+            href={`/${locale}/add`}
+            className="w-full min-h-[52px] px-5 py-3 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-semibold text-base flex items-center justify-center gap-2 shadow-sm hover:opacity-95 transition-opacity"
+          >
+            <Plus className="w-5 h-5" aria-hidden="true" />
+            <span>{dict.books.addButton}</span>
+          </Link>
+        </div>
+      </div>
+
+      {/* Account & Data Drawer Modal */}
+      {menuOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center p-0 sm:p-4"
+          onClick={() => setMenuOpen(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={dict.nav.menu}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-t-3xl sm:rounded-2xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-5 flex flex-col gap-4"
+          >
+            <div className="flex items-center justify-between">
+              <span className="font-headline text-lg font-bold text-light-on-surface dark:text-dark-on-surface">
+                {dict.app.name}
+              </span>
+              <button
+                type="button"
+                onClick={() => setMenuOpen(false)}
+                aria-label={dict.nav.close}
+                className="w-10 h-10 rounded-full flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container"
+              >
+                <X className="w-5 h-5" aria-hidden="true" />
+              </button>
+            </div>
+
+            {/* Auth Status */}
+            <div className="p-3.5 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-2.5">
+              <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                {user
+                  ? formatTemplate(dict.account.signedInAs, {
+                      name: user.displayName || user.email || "Google",
+                    })
+                  : firebaseReady
+                    ? dict.account.guestMode
+                    : dict.account.firebaseNotConfigured}
+              </p>
+
+              {syncing && (
+                <p className="text-xs text-light-primary dark:text-dark-primary">
+                  {dict.books.syncing}
+                </p>
+              )}
+
+              {firebaseReady &&
+                (user ? (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await signOut();
+                      setMenuOpen(false);
+                    }}
+                    className="w-full min-h-[44px] px-4 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant text-sm font-medium flex items-center justify-center gap-2 hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high"
+                  >
+                    <LogOut className="w-4 h-4" aria-hidden="true" />
+                    <span>{dict.account.signOut}</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      try {
+                        await signIn();
+                        setMenuOpen(false);
+                      } catch {
+                        // Ignore popup cancelled
+                      }
+                    }}
+                    className="w-full min-h-[44px] px-4 rounded-xl bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary text-sm font-medium flex items-center justify-center gap-2"
+                  >
+                    <LogIn className="w-4 h-4" aria-hidden="true" />
+                    <span>{dict.account.signInGoogle}</span>
+                  </button>
+                ))}
+            </div>
+
+            {/* JSON Import / Export */}
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={exportJson}
+                className="min-h-[46px] px-3 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-sm font-medium flex items-center justify-center gap-2 hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high"
+              >
+                <Download className="w-4 h-4" aria-hidden="true" />
+                <span>{dict.account.exportJson}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="min-h-[46px] px-3 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-sm font-medium flex items-center justify-center gap-2 hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high"
+              >
+                <Upload className="w-4 h-4" aria-hidden="true" />
+                <span>{dict.account.importJson}</span>
+              </button>
+
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="application/json,.json"
+                onChange={handleImportChange}
+                className="hidden"
+              />
+            </div>
+
+            {statusMessage && (
+              <p className="text-xs text-center font-medium text-light-primary dark:text-dark-primary">
+                {statusMessage}
+              </p>
+            )}
+
+            {/* Install PWA & Language */}
+            <div className="flex flex-col gap-2">
+              {canInstallPwa && (
+                <button
+                  type="button"
+                  onClick={handleInstallClick}
+                  className="w-full min-h-[44px] px-4 rounded-xl bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container text-sm font-medium flex items-center justify-center gap-2"
+                >
+                  <Smartphone className="w-4 h-4" aria-hidden="true" />
+                  <span>{dict.books.installApp}</span>
+                </button>
+              )}
+
+              {iosHint && (
+                <p className="text-xs text-center text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  {dict.books.iosInstallHint}
+                </p>
+              )}
+
+              <Link
+                href={`/${otherLocale}/books`}
+                onClick={() => setMenuOpen(false)}
+                className="w-full min-h-[44px] px-4 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant text-sm font-medium flex items-center justify-center gap-2 hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container"
+              >
+                <Globe className="w-4 h-4" aria-hidden="true" />
+                <span>{dict.nav.switchLanguage}</span>
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
