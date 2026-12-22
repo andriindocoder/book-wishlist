@@ -87,7 +87,7 @@ self.addEventListener("fetch", (event) => {
           if (url.pathname.startsWith("/id/books")) {
             return caches.match("/id/books");
           }
-          return caches.match("/id");
+          return caches.match("/en");
         })
     );
     return;

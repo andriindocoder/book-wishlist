@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "PustakaHQ",
     description:
       "Simple, private book wishlist PWA. Track books to buy, read, or finished.",
-    start_url: "/id/books",
+    start_url: "/en/books",
     scope: "/",
     display: "standalone",
     orientation: "portrait",

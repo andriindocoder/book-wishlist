@@ -25,7 +25,7 @@ export async function generateMetadata({
       languages: {
         id: `${siteUrl}/id`,
         en: `${siteUrl}/en`,
-        "x-default": `${siteUrl}/id`,
+        "x-default": `${siteUrl}/en`,
       },
     },
     openGraph: {
