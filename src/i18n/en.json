@@ -104,7 +104,10 @@
     "backToList": "Back to My Books",
     "noDescription": "No description added.",
     "editDetails": "Edit details",
-    "cancelEdit": "Cancel"
+    "cancelEdit": "Cancel",
+    "reviewSection": "Your Review",
+    "ratingLabel": "Rating",
+    "reviewPlaceholder": "Write your thoughts about this book..."
   },
   "account": {
     "signedInAs": "Signed in as {{name}}",

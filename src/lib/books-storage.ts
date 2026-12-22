@@ -74,6 +74,17 @@ export function sanitizeBook(raw: unknown): Book | null {
     priceIdr = Math.round(priceRaw);
   }
 
+  const ratingRaw = obj.rating;
+  let rating: number | null = null;
+  if (
+    typeof ratingRaw === "number" &&
+    Number.isInteger(ratingRaw) &&
+    ratingRaw >= 1 &&
+    ratingRaw <= 5
+  ) {
+    rating = ratingRaw;
+  }
+
   return {
     id:
       typeof obj.id === "string" && obj.id.trim()
@@ -97,6 +108,9 @@ export function sanitizeBook(raw: unknown): Book | null {
       : "",
     status,
     note: typeof obj.note === "string" ? obj.note.trim().slice(0, 2000) : "",
+    rating,
+    review:
+      typeof obj.review === "string" ? obj.review.trim().slice(0, 5000) : "",
     priceIdr,
     store: typeof obj.store === "string" ? obj.store.trim().slice(0, 100) : "",
     priceDate:
@@ -128,6 +142,13 @@ export function createBookObject(input: BookInput): Book {
     language: input.language ?? "",
     status: input.status,
     note: input.note.trim().slice(0, 2000),
+    rating:
+      typeof input.rating === "number" &&
+      input.rating >= 1 &&
+      input.rating <= 5
+        ? Math.round(input.rating)
+        : null,
+    review: (input.review ?? "").trim().slice(0, 5000),
     priceIdr: input.priceIdr,
     store: input.store.trim().slice(0, 100),
     priceDate: input.priceDate.trim().slice(0, 32),
@@ -147,6 +168,8 @@ export function toFirestorePayload(book: Book) {
     language: book.language ?? "",
     status: book.status,
     note: book.note,
+    rating: book.rating ?? null,
+    review: book.review ?? "",
     priceIdr: book.priceIdr,
     store: book.store,
     priceDate: book.priceDate,

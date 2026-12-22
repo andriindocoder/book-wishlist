@@ -20,6 +20,8 @@ service cloud.firestore {
     //   - language: string (optional, enum: '' | 'id' | 'en') - Book language code
     //   - status: string (required, enum: 'want_to_buy' | 'want_to_read' | 'done')
     //   - note: string (required, 0..2000 chars) - Personal notes
+    //   - rating: null | int (optional, 1..5) - User rating
+    //   - review: string (optional, 0..5000 chars) - User review
     //   - priceIdr: null | number (required key, int or float, 0..1000000000) - Price in IDR
     //   - store: string (required, 0..100 chars) - Store or marketplace name
     //   - priceDate: string (required, 0..32 chars) - Date price was recorded
@@ -108,6 +110,8 @@ service cloud.firestore {
         'language',
         'status',
         'note',
+        'rating',
+        'review',
         'priceIdr',
         'store',
         'priceDate',
@@ -128,6 +132,8 @@ service cloud.firestore {
              data.status is string &&
              data.status in validStatuses &&
              validStringLength(data, 'note', 0, 2000) &&
+             (!('rating' in data) || data.rating == null || (data.rating is int && data.rating >= 1 && data.rating <= 5)) &&
+             (!('review' in data) || (data.review is string && data.review.size() <= 5000)) &&
              isValidNullableNumberRange(data.priceIdr, 0, 1000000000) &&
              validStringLength(data, 'store', 0, 100) &&
              validStringLength(data, 'priceDate', 0, 32) &&

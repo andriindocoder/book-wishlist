@@ -12,6 +12,8 @@ export interface Book {
   language?: BookLanguage;
   status: BookStatus;
   note: string;
+  rating?: number | null;
+  review?: string;
   priceIdr: number | null;
   store: string;
   priceDate: string; // YYYY-MM-DD or ""

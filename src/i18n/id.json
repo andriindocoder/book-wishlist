@@ -104,7 +104,10 @@
     "backToList": "Kembali ke Buku Saya",
     "noDescription": "Belum ada deskripsi.",
     "editDetails": "Ubah detail",
-    "cancelEdit": "Batal"
+    "cancelEdit": "Batal",
+    "reviewSection": "Ulasan Anda",
+    "ratingLabel": "Penilaian",
+    "reviewPlaceholder": "Tulis kesan Anda tentang buku ini..."
   },
   "account": {
     "signedInAs": "Masuk sebagai {{name}}",

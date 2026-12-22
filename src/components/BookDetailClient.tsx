@@ -7,6 +7,7 @@ import {
   Check,
   ExternalLink,
   Pencil,
+  Star,
   Trash2,
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -42,6 +43,8 @@ export function BookDetailClient({
   const [status, setStatus] = useState<BookStatus>("want_to_buy");
   const [language, setLanguage] = useState<BookLanguage>("");
   const [note, setNote] = useState("");
+  const [rating, setRating] = useState<number | null>(null);
+  const [review, setReview] = useState("");
   const [priceText, setPriceText] = useState("");
   const [store, setStore] = useState("");
   const [priceDate, setPriceDate] = useState("");
@@ -59,6 +62,8 @@ export function BookDetailClient({
     setStatus(book.status);
     setLanguage(book.language ?? "");
     setNote(book.note);
+    setRating(book.rating ?? null);
+    setReview(book.review ?? "");
     setPriceText(book.priceIdr !== null ? String(book.priceIdr) : "");
     setStore(book.store);
     setPriceDate(book.priceDate);
@@ -85,6 +90,14 @@ export function BookDetailClient({
     setLanguage(next);
     if (!book) return;
     await updateBook(book.id, { language: next });
+    showSaved();
+  }
+
+  async function handleRatingChange(stars: number) {
+    const next = rating === stars ? null : stars;
+    setRating(next);
+    if (!book) return;
+    await updateBook(book.id, { rating: next });
     showSaved();
   }
 
@@ -115,6 +128,8 @@ export function BookDetailClient({
       status,
       language,
       note: note.trim(),
+      rating,
+      review: review.trim(),
       priceIdr: validPrice,
       store: store.trim(),
       priceDate: validPrice !== null ? priceDate || getTodayDateString() : priceDate,
@@ -356,6 +371,51 @@ export function BookDetailClient({
                 className="w-full p-3 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-sm"
               />
             </div>
+          </div>
+        )}
+
+        {status === "done" && (
+          <div className="p-4 rounded-2xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-3">
+            <div className="flex items-center justify-between">
+              <h2 className="font-title text-sm font-semibold text-light-on-surface dark:text-dark-on-surface">
+                {dict.detail.reviewSection}
+              </h2>
+              <div
+                role="group"
+                aria-label={dict.detail.ratingLabel}
+                className="flex items-center gap-1"
+              >
+                {[1, 2, 3, 4, 5].map((star) => {
+                  const active = rating !== null && star <= rating;
+                  return (
+                    <button
+                      key={star}
+                      type="button"
+                      onClick={() => handleRatingChange(star)}
+                      aria-label={`${star} / 5`}
+                      className="p-1 rounded-md transition-transform active:scale-90"
+                    >
+                      <Star
+                        className={`w-5 h-5 ${
+                          active
+                            ? "fill-[#E63946] text-[#E63946]"
+                            : "text-light-outline-variant dark:text-dark-outline-variant"
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <textarea
+              rows={3}
+              value={review}
+              onChange={(e) => setReview(e.target.value)}
+              placeholder={dict.detail.reviewPlaceholder}
+              className="w-full p-3 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-sm"
+            />
           </div>
         )}
 

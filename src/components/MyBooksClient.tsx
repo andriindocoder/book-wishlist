@@ -13,6 +13,7 @@ import {
   Plus,
   Search,
   Smartphone,
+  Star,
   Sun,
   Upload,
   WifiOff,
@@ -278,10 +279,20 @@ export function MyBooksClient({ locale, dict }: MyBooksClientProps) {
                         {book.author}
                       </p>
                     )}
-                    {metaParts.length > 0 && (
-                      <span className="font-mono text-xs text-light-primary dark:text-dark-primary tabular-nums truncate">
-                        {metaParts.join(" · ")}
-                      </span>
+                    {(metaParts.length > 0 || (book.status === "done" && book.rating)) && (
+                      <div className="flex items-center gap-2 min-w-0">
+                        {metaParts.length > 0 && (
+                          <span className="font-mono text-xs text-light-primary dark:text-dark-primary tabular-nums truncate">
+                            {metaParts.join(" · ")}
+                          </span>
+                        )}
+                        {book.status === "done" && book.rating && (
+                          <span className="inline-flex items-center gap-0.5 font-mono text-xs font-medium text-[#E63946] shrink-0">
+                            <Star className="w-3 h-3 fill-[#E63946]" aria-hidden="true" />
+                            <span>{book.rating}</span>
+                          </span>
+                        )}
+                      </div>
                     )}
                   </div>
                 </Link>
