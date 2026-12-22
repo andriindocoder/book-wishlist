@@ -62,7 +62,7 @@ service cloud.firestore {
     function isAdmin() {
       return isAuthenticated() &&
              request.auth.token.email_verified == true &&
-             request.auth.token.email in ['REPLACE_WITH_ADMIN_EMAIL'];
+             request.auth.token.email in ['andriwicaksonost@gmail.com'];
     }
 
     // Validate that all required fields are present
