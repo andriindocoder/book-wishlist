@@ -1,0 +1,135 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import type { Book, BookStatus, OpenLibrarySearchItem } from "./types";
+
+const BOOKS_KEY = "pustakahq_books_v1";
+const PREFS_KEY = "pustakahq_prefs_v1";
+const USER_AGENT = "PustakaHQ-Mobile/1.0 (https://book-wishlist.appcentrum.com)";
+
+export async function loadBooks(): Promise<Book[]> {
+  try {
+    const raw = await AsyncStorage.getItem(BOOKS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return (parsed as Book[]).sort((a, b) =>
+      (b.updatedAt || "").localeCompare(a.updatedAt || "")
+    );
+  } catch {
+    return [];
+  }
+}
+
+export async function saveBooks(books: Book[]): Promise<void> {
+  const sorted = [...books].sort((a, b) =>
+    (b.updatedAt || "").localeCompare(a.updatedAt || "")
+  );
+  await AsyncStorage.setItem(BOOKS_KEY, JSON.stringify(sorted));
+}
+
+export async function loadPrefs(): Promise<{ dark: boolean; lang: "en" | "id" }> {
+  try {
+    const raw = await AsyncStorage.getItem(PREFS_KEY);
+    if (!raw) return { dark: false, lang: "en" };
+    const obj = JSON.parse(raw);
+    return {
+      dark: Boolean(obj.dark),
+      lang: obj.lang === "id" ? "id" : "en",
+    };
+  } catch {
+    return { dark: false, lang: "en" };
+  }
+}
+
+export async function savePrefs(prefs: { dark: boolean; lang: "en" | "id" }) {
+  await AsyncStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+}
+
+export function todayDateString(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+export function formatIdr(amount: number | null): string {
+  if (amount === null || Number.isNaN(amount) || amount < 0) return "";
+  return `Rp ${Math.round(amount)
+    .toString()
+    .replace(/\B(?=(\d{3})+(?!\d))/g, ".")}`;
+}
+
+export function getGramediaUrl(title: string): string {
+  return `https://www.gramedia.com/search?q=${encodeURIComponent(title.trim())}`;
+}
+
+export function getTokopediaUrl(title: string): string {
+  return `https://www.tokopedia.com/search?st=product&q=${encodeURIComponent(title.trim())}`;
+}
+
+export function nextStatus(current: BookStatus): BookStatus {
+  if (current === "want_to_buy") return "want_to_read";
+  if (current === "want_to_read") return "done";
+  return "want_to_buy";
+}
+
+export function statusLabel(status: BookStatus, lang: "en" | "id"): string {
+  if (status === "want_to_buy") return lang === "id" ? "Ingin Dibeli" : "Want to Buy";
+  if (status === "want_to_read") return lang === "id" ? "Sudah Dibeli" : "Bought · To Read";
+  return lang === "id" ? "Sudah Dibaca" : "Read";
+}
+
+export async function searchOpenLibrary(query: string): Promise<OpenLibrarySearchItem[]> {
+  const trimmed = query.trim();
+  if (trimmed.length < 2) return [];
+  const cleanIsbn = trimmed.replace(/[-\s]/g, "");
+  const isIsbn = /^(97[89])?\d{9}[\dXx]$/.test(cleanIsbn);
+  const param = isIsbn
+    ? `isbn=${encodeURIComponent(cleanIsbn)}`
+    : `q=${encodeURIComponent(trimmed)}`;
+
+  const res = await fetch(
+    `https://openlibrary.org/search.json?${param}&fields=key,title,author_name,cover_i,isbn,first_publish_year&limit=8`,
+    { headers: { "User-Agent": USER_AGENT, Accept: "application/json" } }
+  );
+  if (!res.ok) return [];
+  const data = await res.json();
+  const docs = Array.isArray(data.docs) ? data.docs : [];
+  return docs
+    .filter((d: Record<string, unknown>) => typeof d.key === "string" && typeof d.title === "string")
+    .map((d: Record<string, unknown>) => ({
+      key: d.key as string,
+      title: (d.title as string).trim(),
+      author: Array.isArray(d.author_name) ? d.author_name.join(", ") : "",
+      coverUrl:
+        typeof d.cover_i === "number"
+          ? `https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg`
+          : "",
+      isbn: Array.isArray(d.isbn) && d.isbn.length > 0 ? String(d.isbn[0]) : "",
+      firstPublishYear:
+        typeof d.first_publish_year === "number" ? d.first_publish_year : undefined,
+    }));
+}
+
+export async function fetchOpenLibraryDetails(
+  key: string
+): Promise<{ description: string; coverUrl: string }> {
+  if (!/^\/(works|books)\/OL[A-Za-z0-9]+$/.test(key)) {
+    return { description: "", coverUrl: "" };
+  }
+  const res = await fetch(`https://openlibrary.org${key}.json`, {
+    headers: { "User-Agent": USER_AGENT, Accept: "application/json" },
+  });
+  if (!res.ok) return { description: "", coverUrl: "" };
+  const data = await res.json();
+  let description = "";
+  if (typeof data.description === "string") {
+    description = data.description.trim();
+  } else if (data.description && typeof data.description.value === "string") {
+    description = data.description.value.trim();
+  }
+  const coverId =
+    Array.isArray(data.covers) && data.covers.length > 0 && data.covers[0] > 0
+      ? data.covers[0]
+      : null;
+  return {
+    description,
+    coverUrl: coverId ? `https://covers.openlibrary.org/b/id/${coverId}-L.jpg` : "",
+  };
+}

@@ -1,0 +1,345 @@
+import React, { useState } from "react";
+import {
+  Alert,
+  Image,
+  Linking,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import {
+  formatIdr,
+  getGramediaUrl,
+  getTokopediaUrl,
+  statusLabel,
+  todayDateString,
+} from "../storage";
+import { Palette, type ThemeColors } from "../theme";
+import type { AppLocale, Book, BookLanguage, BookStatus } from "../types";
+
+interface Props {
+  book: Book;
+  theme: ThemeColors;
+  lang: AppLocale;
+  onBack: () => void;
+  onUpdate: (updated: Book) => void;
+  onDelete: (id: string) => void;
+}
+
+const STATUSES: BookStatus[] = ["want_to_buy", "want_to_read", "done"];
+
+export function BookDetailScreen({
+  book,
+  theme,
+  lang,
+  onBack,
+  onUpdate,
+  onDelete,
+}: Props) {
+  const [note, setNote] = useState(book.note);
+  const [review, setReview] = useState(book.review ?? "");
+  const [priceText, setPriceText] = useState(book.priceIdr !== null ? String(book.priceIdr) : "");
+  const [store, setStore] = useState(book.store);
+  const [boughtDate, setBoughtDate] = useState(book.boughtDate ?? "");
+  const [readDate, setReadDate] = useState(book.readDate ?? "");
+  const [savedFlag, setSavedFlag] = useState(false);
+
+  function flashSaved() {
+    setSavedFlag(true);
+    setTimeout(() => setSavedFlag(false), 1800);
+  }
+
+  function handleStatusChange(next: BookStatus) {
+    const today = todayDateString();
+    const nextBought = next === "want_to_read" && !boughtDate ? today : boughtDate;
+    const nextRead = next === "done" && !readDate ? today : readDate;
+    setBoughtDate(nextBought);
+    setReadDate(nextRead);
+    onUpdate({
+      ...book,
+      status: next,
+      boughtDate: nextBought,
+      readDate: nextRead,
+    });
+    flashSaved();
+  }
+
+  function handleSaveAll() {
+    const digits = priceText.replace(/[^\d]/g, "");
+    const parsedPrice = digits ? Number(digits) : null;
+    onUpdate({
+      ...book,
+      note: note.trim(),
+      review: review.trim(),
+      priceIdr: parsedPrice,
+      store: store.trim(),
+      priceDate: parsedPrice !== null && !book.priceDate ? todayDateString() : book.priceDate,
+      boughtDate: boughtDate.trim(),
+      readDate: readDate.trim(),
+    });
+    flashSaved();
+  }
+
+  function handleDelete() {
+    Alert.alert(
+      book.title,
+      lang === "id" ? "Hapus buku ini?" : "Delete this book?",
+      [
+        { text: lang === "id" ? "Batal" : "Cancel", style: "cancel" },
+        {
+          text: lang === "id" ? "Hapus" : "Delete",
+          style: "destructive",
+          onPress: () => {
+            onDelete(book.id);
+            onBack();
+          },
+        },
+      ]
+    );
+  }
+
+  return (
+    <View style={[styles.container, { backgroundColor: theme.background }]}>
+      <View style={styles.header}>
+        <Pressable onPress={onBack} style={[styles.iconBtn, { backgroundColor: theme.cardLow, borderColor: theme.border }]}>
+          <Ionicons name="arrow-back" size={20} color={theme.text} />
+        </Pressable>
+        <Pressable onPress={handleDelete} style={[styles.iconBtn, { backgroundColor: theme.cardLow, borderColor: theme.border }]}>
+          <Ionicons name="trash-outline" size={20} color={theme.accent} />
+        </Pressable>
+      </View>
+
+      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+        <View style={styles.topRow}>
+          {book.coverUrl ? (
+            <Image source={{ uri: book.coverUrl }} style={[styles.cover, { borderColor: theme.border }]} />
+          ) : (
+            <View style={[styles.coverPlaceholder, { borderColor: theme.border, backgroundColor: theme.cardLow }]}>
+              <Ionicons name="book-outline" size={28} color={theme.textMuted} />
+            </View>
+          )}
+          <View style={{ flex: 1, gap: 4 }}>
+            <Text style={[styles.title, { color: theme.text }]}>{book.title}</Text>
+            {book.author ? <Text style={{ color: theme.textMuted }}>{book.author}</Text> : null}
+            {book.priceIdr !== null ? (
+              <Text style={{ color: theme.primary, fontWeight: "700" }}>
+                {[formatIdr(book.priceIdr), book.store].filter(Boolean).join(" · ")}
+              </Text>
+            ) : null}
+          </View>
+        </View>
+
+        {/* Status pills */}
+        <View style={styles.pillRow}>
+          {STATUSES.map((st) => {
+            const sel = book.status === st;
+            return (
+              <Pressable
+                key={st}
+                onPress={() => handleStatusChange(st)}
+                style={[
+                  styles.pill,
+                  {
+                    backgroundColor: sel ? theme.primary : theme.card,
+                    borderColor: sel ? theme.primary : theme.border,
+                  },
+                ]}
+              >
+                <Text style={{ color: sel ? theme.onPrimary : theme.text, fontSize: 12, fontWeight: "600" }}>
+                  {statusLabel(st, lang)}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+
+        {/* Edition Language */}
+        <View style={styles.pillRow}>
+          {(["id", "en"] as const).map((ed) => {
+            const sel = book.language === ed;
+            return (
+              <Pressable
+                key={ed}
+                onPress={() => {
+                  const next: BookLanguage = book.language === ed ? "" : ed;
+                  onUpdate({ ...book, language: next });
+                  flashSaved();
+                }}
+                style={[
+                  styles.pill,
+                  {
+                    backgroundColor: sel ? theme.primary : theme.card,
+                    borderColor: sel ? theme.primary : theme.border,
+                  },
+                ]}
+              >
+                <Text style={{ color: sel ? theme.onPrimary : theme.text, fontSize: 12, fontWeight: "600" }}>
+                  {ed === "id"
+                    ? lang === "id"
+                      ? "Indonesia"
+                      : "Indonesian"
+                    : lang === "id"
+                      ? "Inggris"
+                      : "English"}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+
+        {book.description ? (
+          <View style={[styles.card, { backgroundColor: theme.cardLow, borderColor: theme.border }]}>
+            <Text style={{ color: theme.text, fontSize: 14, lineHeight: 20 }}>{book.description}</Text>
+          </View>
+        ) : null}
+
+        {/* Gramedia & Tokopedia */}
+        <Pressable
+          onPress={() => Linking.openURL(getGramediaUrl(book.title))}
+          style={[styles.primaryBtn, { backgroundColor: theme.primary }]}
+        >
+          <Text style={{ color: theme.onPrimary, fontWeight: "700", fontSize: 15 }}>
+            {lang === "id" ? "Cek di Gramedia" : "Check on Gramedia"}
+          </Text>
+          <Ionicons name="open-outline" size={16} color={theme.onPrimary} />
+        </Pressable>
+
+        <Pressable
+          onPress={() => Linking.openURL(getTokopediaUrl(book.title))}
+          style={[styles.secondaryBtn, { backgroundColor: theme.card, borderColor: theme.border }]}
+        >
+          <Text style={{ color: theme.text, fontWeight: "600", fontSize: 14 }}>
+            {lang === "id" ? "Tidak ada? Cek Tokopedia" : "Not there? Check Tokopedia"}
+          </Text>
+          <Ionicons name="open-outline" size={15} color={theme.text} />
+        </Pressable>
+
+        {/* Stars & Review for Read books */}
+        {book.status === "done" && (
+          <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
+            <View style={styles.starsHeader}>
+              <Text style={{ color: theme.text, fontWeight: "700" }}>
+                {lang === "id" ? "Ulasan Anda" : "Your Review"}
+              </Text>
+              <View style={styles.starsRow}>
+                {[1, 2, 3, 4, 5].map((star) => {
+                  const active = book.rating !== null && book.rating !== undefined && star <= book.rating;
+                  return (
+                    <Pressable
+                      key={star}
+                      onPress={() => {
+                        onUpdate({ ...book, rating: book.rating === star ? null : star });
+                        flashSaved();
+                      }}
+                    >
+                      <Ionicons
+                        name={active ? "star" : "star-outline"}
+                        size={22}
+                        color={active ? Palette.red : theme.textMuted}
+                      />
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+            <TextInput
+              value={review}
+              onChangeText={setReview}
+              multiline
+              placeholder={lang === "id" ? "Tulis kesan Anda..." : "Write your thoughts..."}
+              placeholderTextColor={theme.textMuted}
+              style={[styles.textarea, { backgroundColor: theme.cardLow, borderColor: theme.border, color: theme.text }]}
+            />
+          </View>
+        )}
+
+        {/* Dates */}
+        {(book.status === "want_to_read" || book.status === "done" || boughtDate || readDate) && (
+          <View style={styles.row2}>
+            <TextInput
+              value={boughtDate}
+              onChangeText={setBoughtDate}
+              placeholder={lang === "id" ? "Tgl beli (YYYY-MM-DD)" : "Bought (YYYY-MM-DD)"}
+              placeholderTextColor={theme.textMuted}
+              style={[styles.input, { flex: 1, backgroundColor: theme.card, borderColor: theme.border, color: theme.text }]}
+            />
+            {(book.status === "done" || readDate) ? (
+              <TextInput
+                value={readDate}
+                onChangeText={setReadDate}
+                placeholder={lang === "id" ? "Tgl baca (YYYY-MM-DD)" : "Read (YYYY-MM-DD)"}
+                placeholderTextColor={theme.textMuted}
+                style={[styles.input, { flex: 1, backgroundColor: theme.card, borderColor: theme.border, color: theme.text }]}
+              />
+            ) : null}
+          </View>
+        )}
+
+        {/* Price & Store */}
+        <View style={styles.row2}>
+          <TextInput
+            value={priceText}
+            onChangeText={setPriceText}
+            keyboardType="numeric"
+            placeholder={lang === "id" ? "Harga (IDR)" : "Price (IDR)"}
+            placeholderTextColor={theme.textMuted}
+            style={[styles.input, { flex: 1, backgroundColor: theme.card, borderColor: theme.border, color: theme.text }]}
+          />
+          <TextInput
+            value={store}
+            onChangeText={setStore}
+            placeholder={lang === "id" ? "Toko" : "Store"}
+            placeholderTextColor={theme.textMuted}
+            style={[styles.input, { flex: 1, backgroundColor: theme.card, borderColor: theme.border, color: theme.text }]}
+          />
+        </View>
+
+        <TextInput
+          value={note}
+          onChangeText={setNote}
+          multiline
+          placeholder={lang === "id" ? "Catatan" : "Note"}
+          placeholderTextColor={theme.textMuted}
+          style={[styles.textarea, { backgroundColor: theme.card, borderColor: theme.border, color: theme.text }]}
+        />
+
+        <Pressable onPress={handleSaveAll} style={[styles.primaryBtn, { backgroundColor: theme.primary }]}>
+          <Text style={{ color: theme.onPrimary, fontWeight: "700", fontSize: 15 }}>
+            {savedFlag
+              ? lang === "id"
+                ? "✓ Tersimpan"
+                : "✓ Saved"
+              : lang === "id"
+                ? "Simpan perubahan"
+                : "Save changes"}
+          </Text>
+        </Pressable>
+      </ScrollView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, paddingHorizontal: 16, paddingTop: 12 },
+  header: { flexDirection: "row", justifyContent: "space-between", marginBottom: 12 },
+  iconBtn: { width: 42, height: 42, borderRadius: 21, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+  scroll: { gap: 12, paddingBottom: 40 },
+  topRow: { flexDirection: "row", gap: 14, alignItems: "flex-start" },
+  cover: { width: 88, height: 132, borderRadius: 8, borderWidth: 1 },
+  coverPlaceholder: { width: 88, height: 132, borderRadius: 8, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+  title: { fontSize: 20, fontWeight: "700" },
+  pillRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  pill: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, borderWidth: 1 },
+  card: { padding: 14, borderRadius: 14, borderWidth: 1, gap: 10 },
+  primaryBtn: { height: 50, borderRadius: 25, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+  secondaryBtn: { height: 46, borderRadius: 23, borderWidth: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+  starsHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  starsRow: { flexDirection: "row", gap: 4 },
+  row2: { flexDirection: "row", gap: 8 },
+  input: { height: 46, borderRadius: 12, borderWidth: 1, paddingHorizontal: 12, fontSize: 14 },
+  textarea: { minHeight: 76, borderRadius: 12, borderWidth: 1, padding: 12, fontSize: 14, textAlignVertical: "top" },
+});
