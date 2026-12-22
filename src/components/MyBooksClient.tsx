@@ -48,6 +48,7 @@ export function MyBooksClient({ locale, dict }: MyBooksClientProps) {
     isOffline,
     user,
     firebaseReady,
+    updateBook,
     signIn,
     signOut,
     exportJson,
@@ -102,6 +103,12 @@ export function MyBooksClient({ locale, dict }: MyBooksClientProps) {
     if (result === "ios_instructions") {
       setIosHint(true);
     }
+  }
+
+  async function handleCycleStatus(id: string, current: BookStatus) {
+    const idx = TABS.indexOf(current);
+    const next = TABS[(idx + 1) % TABS.length];
+    await updateBook(id, { status: next });
   }
 
   return (
@@ -243,42 +250,67 @@ export function MyBooksClient({ locale, dict }: MyBooksClientProps) {
             const priceLabel = formatIdr(book.priceIdr);
             const metaParts = [priceLabel, book.store].filter(Boolean);
             return (
-              <Link
+              <div
                 key={book.id}
-                href={`/${locale}/books/${book.id}`}
-                className="w-full p-3 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex items-center gap-4 hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors"
+                className="w-full p-3 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex items-center gap-3.5 hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors"
               >
-                <BookCover
-                  src={book.coverUrl}
-                  alt={book.title}
-                  className="w-14 h-20"
-                />
-                <div className="min-w-0 flex-1 flex flex-col gap-1">
-                  <div className="flex items-start justify-between gap-2">
+                <Link
+                  href={`/${locale}/books/${book.id}`}
+                  className="min-w-0 flex-1 flex items-center gap-3.5"
+                >
+                  <BookCover
+                    src={book.coverUrl}
+                    alt={book.title}
+                    className="w-14 h-20"
+                  />
+                  <div className="min-w-0 flex-1 flex flex-col gap-1">
                     <h2 className="font-title text-base font-semibold text-light-on-surface dark:text-dark-on-surface truncate">
                       {book.title}
                     </h2>
+                    {book.author && (
+                      <p className="text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
+                        {book.author}
+                      </p>
+                    )}
+                    {metaParts.length > 0 && (
+                      <span className="font-mono text-xs text-light-primary dark:text-dark-primary tabular-nums truncate">
+                        {metaParts.join(" · ")}
+                      </span>
+                    )}
+                  </div>
+                </Link>
+
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => handleCycleStatus(book.id, book.status)}
+                    title={
+                      locale === "id"
+                        ? "Ketuk untuk ubah status"
+                        : "Tap to change status"
+                    }
+                    aria-label={
+                      locale === "id"
+                        ? `Ubah status ${book.title}`
+                        : `Change status for ${book.title}`
+                    }
+                    className="rounded-full active:scale-95 transition-transform hover:opacity-90"
+                  >
                     <StatusTag
                       status={book.status}
                       label={dict.books.tabs[book.status]}
                     />
-                  </div>
-                  {book.author && (
-                    <p className="text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
-                      {book.author}
-                    </p>
-                  )}
-                  {metaParts.length > 0 && (
-                    <span className="font-mono text-xs text-light-primary dark:text-dark-primary tabular-nums truncate">
-                      {metaParts.join(" · ")}
-                    </span>
-                  )}
+                  </button>
+
+                  <Link
+                    href={`/${locale}/books/${book.id}`}
+                    aria-label={book.title}
+                    className="p-1 text-light-on-surface-variant dark:text-dark-on-surface-variant"
+                  >
+                    <ChevronRight className="w-5 h-5" aria-hidden="true" />
+                  </Link>
                 </div>
-                <ChevronRight
-                  className="w-5 h-5 text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0"
-                  aria-hidden="true"
-                />
-              </Link>
+              </div>
             );
           })
         )}
