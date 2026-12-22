@@ -45,6 +45,7 @@ export function BookDetailScreen({
   const [priceText, setPriceText] = useState(book.priceIdr !== null ? String(book.priceIdr) : "");
   const [store, setStore] = useState(book.store);
   const [boughtDate, setBoughtDate] = useState(book.boughtDate ?? "");
+  const [startReadDate, setStartReadDate] = useState(book.startReadDate ?? "");
   const [readDate, setReadDate] = useState(book.readDate ?? "");
   const [savedFlag, setSavedFlag] = useState(false);
 
@@ -79,6 +80,7 @@ export function BookDetailScreen({
       store: store.trim(),
       priceDate: parsedPrice !== null && !book.priceDate ? todayDateString() : book.priceDate,
       boughtDate: boughtDate.trim(),
+      startReadDate: startReadDate.trim(),
       readDate: readDate.trim(),
     });
     onBack();
@@ -258,22 +260,31 @@ export function BookDetailScreen({
         )}
 
         {/* Dates */}
-        {(book.status === "want_to_read" || book.status === "done" || boughtDate || readDate) && (
-          <View style={styles.row2}>
-            <TextInput
-              value={boughtDate}
-              onChangeText={setBoughtDate}
-              placeholder={lang === "id" ? "Tgl beli (YYYY-MM-DD)" : "Bought (YYYY-MM-DD)"}
-              placeholderTextColor={theme.textMuted}
-              style={[styles.input, { flex: 1, backgroundColor: theme.card, borderColor: theme.border, color: theme.text }]}
-            />
+        {(book.status === "want_to_read" || book.status === "done" || boughtDate || startReadDate || readDate) && (
+          <View style={{ gap: 8 }}>
+            <View style={styles.row2}>
+              <TextInput
+                value={boughtDate}
+                onChangeText={setBoughtDate}
+                placeholder={lang === "id" ? "Tgl beli (YYYY-MM-DD)" : "Bought date (YYYY-MM-DD)"}
+                placeholderTextColor={theme.textMuted}
+                style={[styles.input, { flex: 1, backgroundColor: theme.card, borderColor: theme.border, color: theme.text }]}
+              />
+              <TextInput
+                value={startReadDate}
+                onChangeText={setStartReadDate}
+                placeholder={lang === "id" ? "Tgl mulai baca" : "Start Read date"}
+                placeholderTextColor={theme.textMuted}
+                style={[styles.input, { flex: 1, backgroundColor: theme.card, borderColor: theme.border, color: theme.text }]}
+              />
+            </View>
             {(book.status === "done" || readDate) ? (
               <TextInput
                 value={readDate}
                 onChangeText={setReadDate}
-                placeholder={lang === "id" ? "Tgl baca (YYYY-MM-DD)" : "Read (YYYY-MM-DD)"}
+                placeholder={lang === "id" ? "Tgl selesai baca (YYYY-MM-DD)" : "Finished Read date (YYYY-MM-DD)"}
                 placeholderTextColor={theme.textMuted}
-                style={[styles.input, { flex: 1, backgroundColor: theme.card, borderColor: theme.border, color: theme.text }]}
+                style={[styles.input, { backgroundColor: theme.card, borderColor: theme.border, color: theme.text }]}
               />
             ) : null}
           </View>

@@ -16,6 +16,7 @@ export interface Book {
   rating?: number | null;
   review?: string;
   boughtDate?: string;
+  startReadDate?: string;
   readDate?: string;
   priceIdr: number | null;
   store: string;

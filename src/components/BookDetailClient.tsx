@@ -49,6 +49,7 @@ export function BookDetailClient({
   const [store, setStore] = useState("");
   const [priceDate, setPriceDate] = useState("");
   const [boughtDate, setBoughtDate] = useState("");
+  const [startReadDate, setStartReadDate] = useState("");
   const [readDate, setReadDate] = useState("");
 
   const [editingInfo, setEditingInfo] = useState(false);
@@ -70,6 +71,7 @@ export function BookDetailClient({
     setStore(book.store);
     setPriceDate(book.priceDate);
     setBoughtDate(book.boughtDate ?? "");
+    setStartReadDate(book.startReadDate ?? "");
     setReadDate(book.readDate ?? "");
     setTitle(book.title);
     setAuthor(book.author);
@@ -152,6 +154,7 @@ export function BookDetailClient({
       store: store.trim(),
       priceDate: validPrice !== null ? priceDate || getTodayDateString() : priceDate,
       boughtDate,
+      startReadDate,
       readDate,
     });
 
@@ -442,6 +445,7 @@ export function BookDetailClient({
         {(status === "want_to_read" ||
           status === "done" ||
           boughtDate ||
+          startReadDate ||
           readDate) && (
           <div className="p-4 rounded-2xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-3">
             <h2 className="font-title text-sm font-semibold text-light-on-surface dark:text-dark-on-surface">
@@ -464,8 +468,24 @@ export function BookDetailClient({
                 />
               </div>
 
+              <div className="flex flex-col gap-1.5">
+                <label
+                  htmlFor="detail-start-read-date"
+                  className="text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant"
+                >
+                  {dict.detail.startReadDate}
+                </label>
+                <input
+                  id="detail-start-read-date"
+                  type="date"
+                  value={startReadDate}
+                  onChange={(e) => setStartReadDate(e.target.value)}
+                  className="w-full min-h-[46px] px-3 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-mono text-xs"
+                />
+              </div>
+
               {(status === "done" || readDate) && (
-                <div className="flex flex-col gap-1.5">
+                <div className="col-span-2 flex flex-col gap-1.5">
                   <label
                     htmlFor="detail-read-date"
                     className="text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant"

@@ -18,6 +18,7 @@ export interface Book {
   store: string;
   priceDate: string; // YYYY-MM-DD or ""
   boughtDate?: string; // YYYY-MM-DD or ""
+  startReadDate?: string; // YYYY-MM-DD or ""
   readDate?: string; // YYYY-MM-DD or ""
   createdAt: string; // ISO string
   updatedAt: string; // ISO string

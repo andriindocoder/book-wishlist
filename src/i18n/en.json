@@ -110,7 +110,8 @@
     "reviewPlaceholder": "Write your thoughts about this book...",
     "datesSection": "Reading Timeline",
     "boughtDate": "Bought date",
-    "readDate": "Read date"
+    "startReadDate": "Start Read date",
+    "readDate": "Finished Read date"
   },
   "account": {
     "signedInAs": "Signed in as {{name}}",
