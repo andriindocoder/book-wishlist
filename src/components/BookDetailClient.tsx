@@ -156,7 +156,7 @@ export function BookDetailClient({
     });
 
     setEditingInfo(false);
-    showSaved();
+    router.push(`/${locale}/books`);
   }
 
   async function handleDelete() {

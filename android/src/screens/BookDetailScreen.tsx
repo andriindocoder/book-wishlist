@@ -81,7 +81,7 @@ export function BookDetailScreen({
       boughtDate: boughtDate.trim(),
       readDate: readDate.trim(),
     });
-    flashSaved();
+    onBack();
   }
 
   function handleDelete() {
