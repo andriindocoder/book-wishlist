@@ -1,4 +1,4 @@
-const CACHE_NAME = "pustaka-pwa-v1";
+const CACHE_NAME = "pustaka-pwa-v2";
 const PRECACHE_URLS = [
   "/id",
   "/en",
@@ -44,8 +44,25 @@ self.addEventListener("fetch", (event) => {
   if (
     req.method !== "GET" ||
     url.origin !== self.location.origin ||
-    url.pathname.startsWith("/api/")
+    (url.pathname.startsWith("/api/") && url.pathname !== "/api/cover")
   ) {
+    return;
+  }
+
+  // Cache-first for proxied book covers so they render instantly without blinking
+  if (url.pathname === "/api/cover") {
+    event.respondWith(
+      caches.match(req).then((cached) => {
+        if (cached) return cached;
+        return fetch(req).then((networkRes) => {
+          if (networkRes.ok) {
+            const copy = networkRes.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+          }
+          return networkRes;
+        });
+      })
+    );
     return;
   }
 

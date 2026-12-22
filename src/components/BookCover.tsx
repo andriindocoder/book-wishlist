@@ -1,7 +1,7 @@
 "use client";
 
 import { BookOpen } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 interface BookCoverProps {
   src?: string;
@@ -9,10 +9,23 @@ interface BookCoverProps {
   className?: string;
 }
 
+function getProxiedSrc(src?: string): string {
+  if (!src) return "";
+  if (src.startsWith("http://") || src.startsWith("https://")) {
+    return `/api/cover?url=${encodeURIComponent(src)}`;
+  }
+  return src;
+}
+
 export function BookCover({ src, alt, className = "w-14 h-20" }: BookCoverProps) {
   const [failed, setFailed] = useState(false);
+  const resolvedSrc = getProxiedSrc(src);
 
-  if (!src || failed) {
+  useEffect(() => {
+    setFailed(false);
+  }, [resolvedSrc]);
+
+  if (!resolvedSrc || failed) {
     return (
       <div
         aria-label={alt}
@@ -25,8 +38,9 @@ export function BookCover({ src, alt, className = "w-14 h-20" }: BookCoverProps)
 
   return (
     <img
-      src={src}
+      src={resolvedSrc}
       alt={alt}
+      decoding="async"
       onError={() => setFailed(true)}
       className={`${className} object-cover rounded-md border border-light-outline-variant dark:border-dark-outline-variant shrink-0 bg-light-surface-container dark:bg-dark-surface-container`}
     />
