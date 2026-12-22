@@ -2,6 +2,7 @@
   "expo": {
     "name": "PustakaHQ",
     "slug": "pustakahq",
+    "scheme": "pustakahq",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -19,7 +20,8 @@
       "package": "com.appcentrum.pustakahq"
     },
     "plugins": [
-      "expo-asset"
+      "expo-asset",
+      "expo-web-browser"
     ]
   }
 }

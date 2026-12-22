@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>PustakaHQ — Sign in with Google</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background: #1D3557;
+      color: #F1FAEE;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .card {
+      background: #FFFFFF;
+      color: #1D3557;
+      border-radius: 24px;
+      padding: 32px 24px;
+      width: 100%;
+      max-width: 380px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
+    .logo {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      object-fit: cover;
+      border: 2px solid #A8DADC;
+      margin-bottom: 16px;
+    }
+    h1 { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+    p { font-size: 14px; color: #457B9D; line-height: 1.5; margin-bottom: 24px; }
+    .btn {
+      width: 100%;
+      min-height: 48px;
+      border: none;
+      border-radius: 999px;
+      background: #1D3557;
+      color: #F1FAEE;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .btn:disabled { opacity: 0.6; cursor: wait; }
+    .status { margin-top: 16px; font-size: 13px; color: #457B9D; }
+    .error { color: #E63946; }
+  </style>
+  <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-auth-compat.js"></script>
+</head>
+<body>
+  <div class="card">
+    <img src="/images/pustakaHQ-logo.jpeg" alt="PustakaHQ" class="logo" />
+    <h1>PustakaHQ</h1>
+    <p>Sign in with your Google account to sync your book wishlist across Web and Android.</p>
+    <button id="signin-btn" class="btn" type="button">Continue with Google</button>
+    <div id="status" class="status"></div>
+  </div>
+
+  <script>
+    (function () {
+      var firebaseConfig = {
+        apiKey: "AIzaSyA8W4reA2yVaH5C3C2hEbgHe-vLOG9PWqA",
+        authDomain: "telebookmark.firebaseapp.com",
+        projectId: "telebookmark",
+        storageBucket: "telebookmark.firebasestorage.app",
+        messagingSenderId: "283303506043",
+        appId: "1:283303506043:web:841d1794b32ff66abf72de"
+      };
+      firebase.initializeApp(firebaseConfig);
+      var auth = firebase.auth();
+
+      var params = new URLSearchParams(window.location.search);
+      var redirectUri = params.get("redirect_uri") || "pustakahq://auth";
+      if (!/^(exp:\/\/|exps:\/\/|pustakahq:\/\/|http:\/\/localhost)/.test(redirectUri)) {
+        redirectUri = "pustakahq://auth";
+      }
+
+      var statusEl = document.getElementById("status");
+      var btn = document.getElementById("signin-btn");
+
+      function finishWithCredential(cred) {
+        if (!cred || !cred.idToken) {
+          statusEl.textContent = "Could not retrieve Google token. Please try again.";
+          statusEl.className = "status error";
+          btn.disabled = false;
+          return;
+        }
+        statusEl.textContent = "Returning to PustakaHQ...";
+        var sep = redirectUri.indexOf("?") === -1 ? "?" : "&";
+        var target = redirectUri + sep + "id_token=" + encodeURIComponent(cred.idToken);
+        if (cred.accessToken) {
+          target += "&access_token=" + encodeURIComponent(cred.accessToken);
+        }
+        window.location.replace(target);
+      }
+
+      auth.getRedirectResult().then(function (result) {
+        if (result && result.credential) {
+          finishWithCredential(result.credential);
+        }
+      }).catch(function (err) {
+        statusEl.textContent = err && err.message ? err.message : "Sign-in failed.";
+        statusEl.className = "status error";
+      });
+
+      btn.addEventListener("click", function () {
+        btn.disabled = true;
+        statusEl.className = "status";
+        statusEl.textContent = "Opening Google Sign-In...";
+        var provider = new firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: "select_account" });
+
+        auth.signInWithPopup(provider).then(function (result) {
+          finishWithCredential(result.credential);
+        }).catch(function (err) {
+          if (err && (err.code === "auth/popup-blocked" || err.code === "auth/operation-not-supported-in-this-environment")) {
+            auth.signInWithRedirect(provider);
+            return;
+          }
+          statusEl.textContent = err && err.message ? err.message : "Sign-in canceled.";
+          statusEl.className = "status error";
+          btn.disabled = false;
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

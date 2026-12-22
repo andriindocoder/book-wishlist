@@ -2,12 +2,17 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { Book, BookStatus, OpenLibrarySearchItem } from "./types";
 
 const BOOKS_KEY = "pustakahq_books_v1";
+const USER_CACHE_PREFIX = "pustakahq_books_uid_";
 const PREFS_KEY = "pustakahq_prefs_v1";
 const USER_AGENT = "PustakaHQ-Mobile/1.0 (https://book-wishlist.appcentrum.com)";
 
-export async function loadBooks(): Promise<Book[]> {
+function getStorageKey(uid?: string | null): string {
+  return uid ? `${USER_CACHE_PREFIX}${uid}` : BOOKS_KEY;
+}
+
+export async function loadBooks(uid?: string | null): Promise<Book[]> {
   try {
-    const raw = await AsyncStorage.getItem(BOOKS_KEY);
+    const raw = await AsyncStorage.getItem(getStorageKey(uid));
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
@@ -19,11 +24,15 @@ export async function loadBooks(): Promise<Book[]> {
   }
 }
 
-export async function saveBooks(books: Book[]): Promise<void> {
+export async function saveBooks(books: Book[], uid?: string | null): Promise<void> {
   const sorted = [...books].sort((a, b) =>
     (b.updatedAt || "").localeCompare(a.updatedAt || "")
   );
-  await AsyncStorage.setItem(BOOKS_KEY, JSON.stringify(sorted));
+  await AsyncStorage.setItem(getStorageKey(uid), JSON.stringify(sorted));
+}
+
+export async function clearGuestBooks(): Promise<void> {
+  await AsyncStorage.removeItem(BOOKS_KEY);
 }
 
 export async function loadPrefs(): Promise<{ dark: boolean; lang: "en" | "id" }> {

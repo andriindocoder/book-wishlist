@@ -3,6 +3,17 @@ import { Animated, Image, StyleSheet, Text, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import {
+  auth,
+  deleteFirestoreBook,
+  fetchFirestoreBooks,
+  loginWithGoogle,
+  onAuthStateChanged,
+  signOutUser,
+  upsertFirestoreBook,
+  type User,
+} from "./src/firebase";
+import {
+  clearGuestBooks,
   loadBooks,
   loadPrefs,
   nextStatus,
@@ -23,6 +34,8 @@ type Screen =
 
 export default function App() {
   const [books, setBooks] = useState<Book[]>([]);
+  const [user, setUser] = useState<User | null>(null);
+  const [syncing, setSyncing] = useState(false);
   const [dark, setDark] = useState(false);
   const [lang, setLang] = useState<AppLocale>("en");
   const [screen, setScreen] = useState<Screen>({ name: "books" });
@@ -31,11 +44,49 @@ export default function App() {
 
   useEffect(() => {
     let mounted = true;
-    Promise.all([loadBooks(), loadPrefs()]).then(([loadedBooks, prefs]) => {
+    loadPrefs().then((prefs) => {
       if (!mounted) return;
-      setBooks(loadedBooks);
       setDark(prefs.dark);
       setLang(prefs.lang);
+    });
+
+    const unsub = onAuthStateChanged(auth, async (nextUser) => {
+      if (!mounted) return;
+      setUser(nextUser);
+
+      if (!nextUser) {
+        const guest = await loadBooks(null);
+        if (mounted) setBooks(guest);
+      } else {
+        const cached = await loadBooks(nextUser.uid);
+        if (mounted && cached.length > 0) setBooks(cached);
+        setSyncing(true);
+        try {
+          const guestBooks = await loadBooks(null);
+          const remoteBooks = await fetchFirestoreBooks(nextUser.uid);
+          const map = new Map<string, Book>();
+          remoteBooks.forEach((b) => map.set(b.id, b));
+          if (guestBooks.length > 0) {
+            for (const gb of guestBooks) {
+              if (!map.has(gb.id)) {
+                map.set(gb.id, gb);
+                await upsertFirestoreBook(nextUser.uid, gb);
+              }
+            }
+            await clearGuestBooks();
+          }
+          const merged = Array.from(map.values()).sort((a, b) =>
+            (b.updatedAt || "").localeCompare(a.updatedAt || "")
+          );
+          if (mounted) setBooks(merged);
+          await saveBooks(merged, nextUser.uid);
+        } catch {
+          // Offline: keep cached books
+        } finally {
+          if (mounted) setSyncing(false);
+        }
+      }
+
       setTimeout(() => {
         Animated.timing(splashOpacity, {
           toValue: 0,
@@ -44,10 +95,12 @@ export default function App() {
         }).start(() => {
           if (mounted) setShowSplash(false);
         });
-      }, 750);
+      }, 650);
     });
+
     return () => {
       mounted = false;
+      unsub();
     };
   }, [splashOpacity]);
 
@@ -70,25 +123,29 @@ export default function App() {
       (b.updatedAt || "").localeCompare(a.updatedAt || "")
     );
     setBooks(sorted);
-    saveBooks(sorted);
+    saveBooks(sorted, user?.uid ?? null);
   }
 
   function handleCycleStatus(id: string) {
     const today = todayDateString();
     const now = new Date().toISOString();
-    updateAllBooks(
-      books.map((b) => {
-        if (b.id !== id) return b;
-        const st = nextStatus(b.status);
-        return {
-          ...b,
-          status: st,
-          boughtDate: st === "want_to_read" && !b.boughtDate ? today : b.boughtDate,
-          readDate: st === "done" && !b.readDate ? today : b.readDate,
-          updatedAt: now,
-        };
-      })
-    );
+    let changedBook: Book | null = null;
+    const nextList = books.map((b) => {
+      if (b.id !== id) return b;
+      const st = nextStatus(b.status);
+      changedBook = {
+        ...b,
+        status: st,
+        boughtDate: st === "want_to_read" && !b.boughtDate ? today : b.boughtDate,
+        readDate: st === "done" && !b.readDate ? today : b.readDate,
+        updatedAt: now,
+      };
+      return changedBook;
+    });
+    updateAllBooks(nextList);
+    if (user && changedBook) {
+      upsertFirestoreBook(user.uid, changedBook).catch(() => {});
+    }
   }
 
   const activeBook =
@@ -102,17 +159,30 @@ export default function App() {
         {screen.name === "books" && (
           <MyBooksScreen
             books={books}
+            user={user}
+            syncing={syncing}
             theme={theme}
             dark={dark}
             lang={lang}
             onToggleTheme={handleToggleTheme}
             onToggleLang={handleToggleLang}
+            onSignIn={async () => {
+              await loginWithGoogle();
+            }}
+            onSignOut={async () => {
+              await signOutUser();
+            }}
             onCycleStatus={handleCycleStatus}
             onImportBooks={(imported) => {
               const map = new Map<string, Book>();
               books.forEach((b) => map.set(b.id, b));
               imported.forEach((b) => map.set(b.id, b));
               updateAllBooks(Array.from(map.values()));
+              if (user) {
+                imported.forEach((b) => {
+                  upsertFirestoreBook(user.uid, b).catch(() => {});
+                });
+              }
             }}
             onAddPress={() => setScreen({ name: "add" })}
             onBookPress={(id) => setScreen({ name: "detail", id })}
@@ -150,6 +220,9 @@ export default function App() {
                 updatedAt: now,
               };
               updateAllBooks([newBook, ...books]);
+              if (user) {
+                upsertFirestoreBook(user.uid, newBook).catch(() => {});
+              }
               setScreen({ name: "books" });
             }}
           />
@@ -166,9 +239,15 @@ export default function App() {
               updateAllBooks(
                 books.map((b) => (b.id === stamped.id ? stamped : b))
               );
+              if (user) {
+                upsertFirestoreBook(user.uid, stamped).catch(() => {});
+              }
             }}
             onDelete={(id) => {
               updateAllBooks(books.filter((b) => b.id !== id));
+              if (user) {
+                deleteFirestoreBook(user.uid, id).catch(() => {});
+              }
             }}
           />
         )}

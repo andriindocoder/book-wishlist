@@ -16,16 +16,21 @@ import * as DocumentPicker from "expo-document-picker";
 import * as FileSystem from "expo-file-system/legacy";
 import * as Sharing from "expo-sharing";
 import { formatIdr, statusLabel, todayDateString } from "../storage";
+import type { User } from "../firebase";
 import { Palette, type ThemeColors } from "../theme";
 import type { AppLocale, Book, BookStatus } from "../types";
 
 interface Props {
   books: Book[];
+  user: User | null;
+  syncing: boolean;
   theme: ThemeColors;
   dark: boolean;
   lang: AppLocale;
   onToggleTheme: () => void;
   onToggleLang: () => void;
+  onSignIn: () => Promise<void>;
+  onSignOut: () => Promise<void>;
   onCycleStatus: (id: string) => void;
   onImportBooks: (imported: Book[]) => void;
   onAddPress: () => void;
@@ -51,11 +56,15 @@ function statusColors(status: BookStatus, selected: boolean, theme: ThemeColors)
 
 export function MyBooksScreen({
   books,
+  user,
+  syncing,
   theme,
   dark,
   lang,
   onToggleTheme,
   onToggleLang,
+  onSignIn,
+  onSignOut,
   onCycleStatus,
   onImportBooks,
   onAddPress,
@@ -297,6 +306,53 @@ export function MyBooksScreen({
           <View style={[styles.modalSheet, { backgroundColor: theme.card, borderColor: theme.border }]}>
             <Text style={[styles.modalTitle, { color: theme.text }]}>PustakaHQ</Text>
 
+            <View style={[styles.authCard, { backgroundColor: theme.cardLow, borderColor: theme.border }]}>
+              <Text style={{ color: theme.textMuted, fontSize: 12 }}>
+                {user
+                  ? `${lang === "id" ? "Masuk sebagai" : "Signed in as"} ${user.displayName || user.email || "Google"}`
+                  : lang === "id"
+                    ? "Penyimpanan lokal (belum masuk)"
+                    : "Local storage (not signed in)"}
+              </Text>
+              {syncing ? (
+                <Text style={{ color: theme.primary, fontSize: 11 }}>
+                  {lang === "id" ? "Menyinkronkan..." : "Syncing..."}
+                </Text>
+              ) : null}
+              {user ? (
+                <Pressable
+                  onPress={async () => {
+                    setMenuVisible(false);
+                    await onSignOut();
+                  }}
+                  style={[styles.authBtn, { borderColor: theme.border }]}
+                >
+                  <Ionicons name="log-out-outline" size={18} color={theme.text} />
+                  <Text style={{ color: theme.text, fontWeight: "600" }}>
+                    {lang === "id" ? "Keluar" : "Sign out"}
+                  </Text>
+                </Pressable>
+              ) : (
+                <Pressable
+                  onPress={async () => {
+                    setMenuVisible(false);
+                    try {
+                      await onSignIn();
+                    } catch (e: unknown) {
+                      const msg = e instanceof Error ? e.message : "Sign-in canceled";
+                      Alert.alert("Google Sign-In", msg);
+                    }
+                  }}
+                  style={[styles.authBtn, { backgroundColor: theme.primary, borderColor: theme.primary }]}
+                >
+                  <Ionicons name="logo-google" size={17} color={theme.onPrimary} />
+                  <Text style={{ color: theme.onPrimary, fontWeight: "700" }}>
+                    {lang === "id" ? "Masuk dengan Google" : "Sign in with Google"}
+                  </Text>
+                </Pressable>
+              )}
+            </View>
+
             <Pressable onPress={handleExport} style={[styles.menuBtn, { borderColor: theme.border }]}>
               <Ionicons name="download-outline" size={18} color={theme.text} />
               <Text style={{ color: theme.text, fontWeight: "600" }}>
@@ -359,5 +415,7 @@ const styles = StyleSheet.create({
   modalBackdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.45)", justifyContent: "flex-end", padding: 16 },
   modalSheet: { borderRadius: 20, borderWidth: 1, padding: 16, gap: 10 },
   modalTitle: { fontSize: 18, fontWeight: "700", marginBottom: 4 },
+  authCard: { padding: 12, borderRadius: 14, borderWidth: 1, gap: 8 },
+  authBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 11, borderRadius: 10, borderWidth: 1 },
   menuBtn: { flexDirection: "row", alignItems: "center", gap: 10, padding: 14, borderRadius: 12, borderWidth: 1 },
 });
