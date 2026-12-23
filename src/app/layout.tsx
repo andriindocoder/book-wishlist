@@ -5,6 +5,7 @@ import {
   Red_Hat_Mono,
 } from "next/font/google";
 import Script from "next/script";
+import { AnalyticsTracker } from "@/components/AnalyticsTracker";
 import { BooksProvider } from "@/components/BooksProvider";
 import { SplashScreen } from "@/components/SplashScreen";
 import { ThemeProvider } from "@/components/ThemeProvider";
@@ -76,6 +77,7 @@ export default function RootLayout({
     >
       <body className="min-h-screen bg-light-surface text-light-on-surface dark:bg-dark-surface dark:text-dark-on-surface">
         <ThemeProvider>
+          <AnalyticsTracker />
           <SplashScreen />
           <BooksProvider>{children}</BooksProvider>
         </ThemeProvider>

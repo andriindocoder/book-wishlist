@@ -15,6 +15,9 @@
 /.next/
 /out/
 
+# analytics data
+/data/
+
 # production
 /build
 
