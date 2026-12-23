@@ -180,11 +180,11 @@ export function BooksProvider({ children }: { children: ReactNode }) {
 
       const client = getFirebaseClient();
       if (client && user) {
-        try {
-          await upsertFirestoreBook(client.db, user.uid, book);
-        } catch {
-          // Local cache already updated; Firestore persistence will sync when online
-        }
+        const syncPromise = upsertFirestoreBook(client.db, user.uid, book).catch(() => {});
+        await Promise.race([
+          syncPromise,
+          new Promise<void>((resolve) => setTimeout(resolve, 800)),
+        ]);
       }
       return book;
     },
@@ -211,11 +211,11 @@ export function BooksProvider({ children }: { children: ReactNode }) {
 
       const client = getFirebaseClient();
       if (client && user) {
-        try {
-          await upsertFirestoreBook(client.db, user.uid, updatedBook);
-        } catch {
-          // Offline persistence handles sync
-        }
+        const syncPromise = upsertFirestoreBook(client.db, user.uid, updatedBook).catch(() => {});
+        await Promise.race([
+          syncPromise,
+          new Promise<void>((resolve) => setTimeout(resolve, 800)),
+        ]);
       }
       return updatedBook;
     },
@@ -232,11 +232,11 @@ export function BooksProvider({ children }: { children: ReactNode }) {
 
       const client = getFirebaseClient();
       if (client && user) {
-        try {
-          await deleteFirestoreBook(client.db, user.uid, id);
-        } catch {
-          // Offline persistence handles sync
-        }
+        const syncPromise = deleteFirestoreBook(client.db, user.uid, id).catch(() => {});
+        await Promise.race([
+          syncPromise,
+          new Promise<void>((resolve) => setTimeout(resolve, 800)),
+        ]);
       }
     },
     [user]
