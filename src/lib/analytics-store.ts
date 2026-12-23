@@ -11,6 +11,9 @@ export interface AnalyticsRecord {
   path: string;
   referrer: string;
   device: "Mobile" | "Desktop" | "Tablet";
+  browser?: string;
+  os?: string;
+  country?: string;
   locale: string;
   visitorHash: string;
   meta?: string;
@@ -27,6 +30,9 @@ export interface AnalyticsSummary {
   daily: { date: string; pageviews: number; visitors: number }[];
   topPages: { path: string; count: number }[];
   topReferrers: { referrer: string; count: number }[];
+  countries: { country: string; count: number }[];
+  browsers: { browser: string; count: number }[];
+  oses: { os: string; count: number }[];
   devices: { device: string; count: number }[];
   locales: { locale: string; count: number }[];
   recent: {
@@ -35,7 +41,10 @@ export interface AnalyticsSummary {
     name: string;
     path: string;
     referrer: string;
+    country: string;
     device: string;
+    browser: string;
+    os: string;
     locale: string;
     meta?: string;
   }[];
@@ -61,6 +70,41 @@ export function detectDevice(ua: string): "Mobile" | "Desktop" | "Tablet" {
     return "Mobile";
   }
   return "Desktop";
+}
+
+export function detectBrowser(ua: string): string {
+  if (!ua) return "Other";
+  if (/edg\//i.test(ua)) return "Edge";
+  if (/opr\/|opera/i.test(ua)) return "Opera";
+  if (/samsungbrowser/i.test(ua)) return "Samsung Internet";
+  if (/firefox|fxios/i.test(ua)) return "Firefox";
+  if (/chrome|crios/i.test(ua) && !/edg/i.test(ua)) return "Chrome";
+  if (/safari/i.test(ua) && !/chrome|crios/i.test(ua)) return "Safari";
+  return "Other";
+}
+
+export function detectOS(ua: string): string {
+  if (!ua) return "Other";
+  if (/iphone|ipad|ipod/i.test(ua)) return "iOS";
+  if (/android/i.test(ua)) return "Android";
+  if (/windows/i.test(ua)) return "Windows";
+  if (/macintosh|mac os x/i.test(ua)) return "macOS";
+  if (/linux/i.test(ua)) return "Linux";
+  return "Other";
+}
+
+const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
+
+export function normalizeCountry(rawCode: string | null): string {
+  if (!rawCode) return "Unknown";
+  const code = rawCode.trim().toUpperCase();
+  if (!code || code === "XX" || code === "T1") return "Unknown";
+  try {
+    const name = regionNames.of(code);
+    return name ? `${name} (${code})` : code;
+  } catch {
+    return code;
+  }
 }
 
 export function normalizeReferrer(raw: string): string {
@@ -152,6 +196,9 @@ export async function getAnalyticsSummary(
   >();
   const pageCounts = new Map<string, number>();
   const referrerCounts = new Map<string, number>();
+  const countryCounts = new Map<string, number>();
+  const browserCounts = new Map<string, number>();
+  const osCounts = new Map<string, number>();
   const deviceCounts = new Map<string, number>();
   const localeCounts = new Map<string, number>();
   const actionCounts = new Map<string, number>();
@@ -181,6 +228,12 @@ export async function getAnalyticsSummary(
         r.referrer || "Direct",
         (referrerCounts.get(r.referrer || "Direct") ?? 0) + 1
       );
+      const c = r.country || "Unknown";
+      countryCounts.set(c, (countryCounts.get(c) ?? 0) + 1);
+      const b = r.browser || "Other";
+      browserCounts.set(b, (browserCounts.get(b) ?? 0) + 1);
+      const o = r.os || "Other";
+      osCounts.set(o, (osCounts.get(o) ?? 0) + 1);
       deviceCounts.set(r.device, (deviceCounts.get(r.device) ?? 0) + 1);
       const loc = r.locale || "other";
       localeCounts.set(loc, (localeCounts.get(loc) ?? 0) + 1);
@@ -217,7 +270,10 @@ export async function getAnalyticsSummary(
       name: r.name,
       path: r.path,
       referrer: r.referrer,
+      country: r.country || "Unknown",
       device: r.device,
+      browser: r.browser || "Other",
+      os: r.os || "Other",
       locale: r.locale,
       meta: r.meta,
     }));
@@ -233,6 +289,9 @@ export async function getAnalyticsSummary(
     daily,
     topPages: sortDesc(pageCounts, "path", 10),
     topReferrers: sortDesc(referrerCounts, "referrer", 10),
+    countries: sortDesc(countryCounts, "country", 10),
+    browsers: sortDesc(browserCounts, "browser", 8),
+    oses: sortDesc(osCounts, "os", 8),
     devices: sortDesc(deviceCounts, "device", 5),
     locales: sortDesc(localeCounts, "locale", 5),
     recent,

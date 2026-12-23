@@ -427,11 +427,40 @@ export function AdministratorClient({
           )}
         </div>
 
-        {/* Devices & Languages */}
+        {/* Countries */}
+        <div className="p-4 sm:p-5 rounded-2xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-3">
+          <h2 className="font-title text-base font-semibold text-light-on-surface dark:text-dark-on-surface flex items-center gap-1.5">
+            <Globe className="w-4 h-4" />
+            Countries
+          </h2>
+          {!stats || stats.countries.length === 0 ? (
+            <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              No country data yet.
+            </p>
+          ) : (
+            <div className="flex flex-col gap-2">
+              {stats.countries.map((item) => (
+                <div
+                  key={item.country}
+                  className="flex items-center justify-between gap-3 text-sm"
+                >
+                  <span className="truncate text-light-on-surface dark:text-dark-on-surface">
+                    {item.country}
+                  </span>
+                  <span className="font-mono text-xs font-semibold text-light-primary dark:text-dark-primary shrink-0">
+                    {item.count}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Devices, Browsers, OS & Languages */}
         <div className="p-4 sm:p-5 rounded-2xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-3">
           <h2 className="font-title text-base font-semibold text-light-on-surface dark:text-dark-on-surface flex items-center gap-1.5">
             <Smartphone className="w-4 h-4" />
-            Devices & Languages
+            Devices, Browsers & OS
           </h2>
           <div className="grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">
@@ -466,6 +495,34 @@ export function AdministratorClient({
                 >
                   <span className="uppercase">{l.locale}</span>
                   <span className="font-mono font-semibold">{l.count}</span>
+                </div>
+              ))}
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <span className="text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                Browsers
+              </span>
+              {stats?.browsers.map((b) => (
+                <div
+                  key={b.browser}
+                  className="flex items-center justify-between text-xs"
+                >
+                  <span>{b.browser}</span>
+                  <span className="font-mono font-semibold">{b.count}</span>
+                </div>
+              ))}
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <span className="text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                OS
+              </span>
+              {stats?.oses.map((o) => (
+                <div
+                  key={o.os}
+                  className="flex items-center justify-between text-xs"
+                >
+                  <span>{o.os}</span>
+                  <span className="font-mono font-semibold">{o.count}</span>
                 </div>
               ))}
             </div>
@@ -519,8 +576,9 @@ export function AdministratorClient({
                   <th className="py-2 pr-3 font-medium">Time</th>
                   <th className="py-2 pr-3 font-medium">Event</th>
                   <th className="py-2 pr-3 font-medium">Path</th>
+                  <th className="py-2 pr-3 font-medium">Country</th>
                   <th className="py-2 pr-3 font-medium">Referrer</th>
-                  <th className="py-2 font-medium">Device</th>
+                  <th className="py-2 font-medium">System</th>
                 </tr>
               </thead>
               <tbody>
@@ -537,8 +595,11 @@ export function AdministratorClient({
                       {item.meta ? ` (${item.meta})` : ""}
                     </td>
                     <td className="py-2 pr-3 font-mono">{item.path}</td>
+                    <td className="py-2 pr-3 whitespace-nowrap">{item.country}</td>
                     <td className="py-2 pr-3">{item.referrer}</td>
-                    <td className="py-2">{item.device}</td>
+                    <td className="py-2 whitespace-nowrap">
+                      {item.device} · {item.browser} · {item.os}
+                    </td>
                   </tr>
                 ))}
               </tbody>
