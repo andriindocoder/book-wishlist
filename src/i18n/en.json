@@ -61,8 +61,8 @@
   },
   "add": {
     "title": "Add Book",
-    "searchLabel": "Find by title or ISBN",
-    "searchPlaceholder": "e.g. Laut Bercerita or 9786024246945",
+    "searchLabel": "Find by title, ISBN, or Gramedia link",
+    "searchPlaceholder": "Title, ISBN, or https://www.gramedia.com/products/...",
     "searchButton": "Search",
     "searching": "Searching Open Library...",
     "noResults": "No matches on Open Library. Type the book details below.",

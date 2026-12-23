@@ -54,6 +54,42 @@ export function AddBookClient({ locale, dict }: AddBookClientProps) {
     setHasSearched(true);
 
     try {
+      if (/^https?:\/\/(?:www\.)?gramedia\.com\/products\//i.test(trimmed)) {
+        const res = await fetch(
+          `/api/books/gramedia?url=${encodeURIComponent(trimmed)}`
+        );
+        if (!res.ok) {
+          setSearchError(dict.add.searchError);
+          setResults([]);
+          return;
+        }
+        const data = (await res.json()) as {
+          title?: string;
+          author?: string;
+          coverUrl?: string;
+          description?: string;
+          priceIdr?: number | null;
+          store?: string;
+          isbn?: string;
+          language?: BookLanguage;
+        };
+        if (data.title) setTitle(data.title);
+        if (data.author) setAuthor(data.author);
+        if (data.coverUrl) setCoverUrl(data.coverUrl);
+        if (data.description) setDescription(data.description);
+        if (data.isbn) setIsbn(data.isbn);
+        if (data.language) setLanguage(data.language);
+        if (typeof data.priceIdr === "number" && data.priceIdr > 0) {
+          setPriceText(String(data.priceIdr));
+          if (!priceDate) setPriceDate(getTodayDateString());
+        }
+        if (data.store) setStore(data.store);
+        setTitleError(false);
+        setResults([]);
+        setHasSearched(false);
+        return;
+      }
+
       const res = await fetch(
         `/api/books/search?q=${encodeURIComponent(trimmed)}`
       );

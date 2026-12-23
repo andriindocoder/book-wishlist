@@ -10,7 +10,13 @@ import {
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { fetchOpenLibraryDetails, searchOpenLibrary, statusLabel } from "../storage";
+import {
+  extractGramediaSlug,
+  fetchGramediaProduct,
+  fetchOpenLibraryDetails,
+  searchOpenLibrary,
+  statusLabel,
+} from "../storage";
 import type { ThemeColors } from "../theme";
 import type { AppLocale, BookLanguage, BookStatus, CurrencyCode, OpenLibrarySearchItem } from "../types";
 
@@ -55,10 +61,27 @@ export function AddBookScreen({ theme, lang, currency, onBack, onSave }: Props) 
   const [titleError, setTitleError] = useState(false);
 
   async function handleSearch() {
-    if (query.trim().length < 2) return;
+    const trimmed = query.trim();
+    if (trimmed.length < 2) return;
     setSearching(true);
     try {
-      const items = await searchOpenLibrary(query);
+      if (extractGramediaSlug(trimmed)) {
+        const g = await fetchGramediaProduct(trimmed);
+        if (g) {
+          if (g.title) setTitle(g.title);
+          if (g.author) setAuthor(g.author);
+          if (g.coverUrl) setCoverUrl(g.coverUrl);
+          if (g.description) setDescription(g.description);
+          if (g.isbn) setIsbn(g.isbn);
+          if (g.language) setBookLang(g.language);
+          if (g.priceIdr !== null) setPriceText(String(g.priceIdr));
+          if (g.store) setStore(g.store);
+          setTitleError(false);
+          setResults([]);
+          return;
+        }
+      }
+      const items = await searchOpenLibrary(trimmed);
       setResults(items);
     } finally {
       setSearching(false);
@@ -118,7 +141,7 @@ export function AddBookScreen({ theme, lang, currency, onBack, onSave }: Props) 
             value={query}
             onChangeText={setQuery}
             onSubmitEditing={handleSearch}
-            placeholder={lang === "id" ? "Cari judul atau ISBN..." : "Search title or ISBN..."}
+            placeholder={lang === "id" ? "Judul, ISBN, atau link Gramedia..." : "Title, ISBN, or Gramedia link..."}
             placeholderTextColor={theme.textMuted}
             style={[styles.input, { flex: 1, backgroundColor: theme.card, borderColor: theme.border, color: theme.text }]}
           />

@@ -199,3 +199,57 @@ export async function fetchOpenLibraryDetails(
     coverUrl: coverId ? `https://covers.openlibrary.org/b/id/${coverId}-L.jpg` : "",
   };
 }
+
+export function extractGramediaSlug(rawUrl: string): string | null {
+  const match = rawUrl.trim().match(/^https?:\/\/(?:www\.)?gramedia\.com\/products\/([A-Za-z0-9_-]+)\/?(?:\?.*)?$/i);
+  return match ? match[1] : null;
+}
+
+export async function fetchGramediaProduct(rawUrl: string): Promise<{
+  title: string;
+  author: string;
+  coverUrl: string;
+  description: string;
+  priceIdr: number | null;
+  store: string;
+  isbn: string;
+  language: "" | "id" | "en";
+} | null> {
+  const slug = extractGramediaSlug(rawUrl);
+  if (!slug) return null;
+  const headers = {
+    Origin: "https://www.gramedia.com",
+    Referer: "https://www.gramedia.com/",
+    Accept: "application/json",
+  };
+  const [metaRes, varRes] = await Promise.all([
+    fetch(`https://api-service.gramedia.com/api/v2/public/product-detail-meta/${encodeURIComponent(slug)}`, { headers }),
+    fetch(`https://api-service.gramedia.com/api/v2/public/product-detail-variants/${encodeURIComponent(slug)}`, { headers }),
+  ]);
+  const metaJson = metaRes.ok ? await metaRes.json() : null;
+  const varJson = varRes.ok ? await varRes.json() : null;
+  const meta = metaJson?.data;
+  const v = Array.isArray(varJson?.data) && varJson.data.length > 0 ? varJson.data[0] : null;
+  if (!meta && !v) return null;
+
+  const title = (typeof meta?.title === "string" && meta.title.trim()) || (typeof v?.title === "string" && v.title.trim()) || "";
+  const author = typeof meta?.author === "string" ? meta.author.trim() : "";
+  const description = typeof meta?.description === "string" ? meta.description.replace(/\r\n/g, "\n").trim() : "";
+  const coverUrl = Array.isArray(meta?.image) && meta.image[0]?.image ? String(meta.image[0].image).trim() : "";
+  const rawPrice = v?.final_price ?? v?.slice_price;
+  const priceIdr = typeof rawPrice === "number" && rawPrice > 0 ? Math.round(rawPrice) : null;
+
+  let isbn = typeof meta?.isbn === "string" ? meta.isbn.trim() : "";
+  let language: "" | "id" | "en" = "";
+  const specs = Array.isArray(v?.specifications) ? v.specifications : [];
+  for (const s of specs) {
+    const label = typeof s?.label === "string" ? s.label.toLowerCase() : "";
+    const val = typeof s?.value === "string" ? s.value.trim() : "";
+    if (!isbn && label === "isbn" && val) isbn = val;
+    if (!language && (label === "bahasa" || label === "language") && val) {
+      if (val.toLowerCase().includes("indonesia")) language = "id";
+      else if (val.toLowerCase().includes("english") || val.toLowerCase().includes("inggris")) language = "en";
+    }
+  }
+  return { title, author, coverUrl, description, priceIdr, store: "Gramedia", isbn, language };
+}

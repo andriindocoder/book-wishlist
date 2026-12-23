@@ -61,8 +61,8 @@
   },
   "add": {
     "title": "Tambah Buku",
-    "searchLabel": "Cari judul atau ISBN",
-    "searchPlaceholder": "cth. Laut Bercerita atau 9786024246945",
+    "searchLabel": "Cari judul, ISBN, atau tautan Gramedia",
+    "searchPlaceholder": "Judul, ISBN, atau https://www.gramedia.com/products/...",
     "searchButton": "Cari",
     "searching": "Mencari di Open Library...",
     "noResults": "Tidak ditemukan di Open Library. Isi detail buku di bawah.",
