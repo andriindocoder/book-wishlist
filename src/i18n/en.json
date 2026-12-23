@@ -57,7 +57,23 @@
     "syncedBadge": "Synced",
     "syncing": "Syncing...",
     "installApp": "Install app",
-    "iosInstallHint": "On iPhone/iPad: tap Share, then \"Add to Home Screen\"."
+    "iosInstallHint": "On iPhone/iPad: tap Share, then \"Add to Home Screen\".",
+    "filterToggle": "Filters & Sort",
+    "sortBy": "Sort by",
+    "sortOptions": {
+      "newest": "Newest added",
+      "price_asc": "Price: Low to High",
+      "price_desc": "Price: High to Low",
+      "title_asc": "Title: A–Z",
+      "rating_desc": "Rating: High to Low"
+    },
+    "filterAuthor": "Author",
+    "allAuthors": "All authors",
+    "filterLanguage": "Language",
+    "allLanguages": "All",
+    "filterStore": "Store",
+    "allStores": "All stores",
+    "resetFilters": "Reset filters"
   },
   "add": {
     "title": "Add Book",

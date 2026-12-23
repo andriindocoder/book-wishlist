@@ -57,7 +57,23 @@
     "syncedBadge": "Tersinkron",
     "syncing": "Menyinkronkan...",
     "installApp": "Pasang aplikasi",
-    "iosInstallHint": "Di iPhone/iPad: ketuk Bagikan, lalu \"Tambah ke Layar Utama\"."
+    "iosInstallHint": "Di iPhone/iPad: ketuk Bagikan, lalu \"Tambah ke Layar Utama\".",
+    "filterToggle": "Filter & Urutkan",
+    "sortBy": "Urutkan",
+    "sortOptions": {
+      "newest": "Terbaru ditambahkan",
+      "price_asc": "Harga: Termurah",
+      "price_desc": "Harga: Termahal",
+      "title_asc": "Judul: A–Z",
+      "rating_desc": "Penilaian: Tertinggi"
+    },
+    "filterAuthor": "Penulis",
+    "allAuthors": "Semua penulis",
+    "filterLanguage": "Bahasa",
+    "allLanguages": "Semua",
+    "filterStore": "Toko",
+    "allStores": "Semua toko",
+    "resetFilters": "Atur ulang filter"
   },
   "add": {
     "title": "Tambah Buku",

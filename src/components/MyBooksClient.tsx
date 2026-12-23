@@ -11,7 +11,9 @@ import {
   Menu,
   Moon,
   Plus,
+  RotateCcw,
   Search,
+  SlidersHorizontal,
   Smartphone,
   Star,
   Store,
@@ -32,7 +34,14 @@ import {
   subscribePwaInstall,
 } from "@/lib/pwa";
 import { CURRENCIES, formatPrice, getTodayDateString } from "@/lib/stores";
-import type { BookStatus } from "@/types/book";
+import type { BookLanguage, BookStatus } from "@/types/book";
+
+type SortOption =
+  | "newest"
+  | "price_asc"
+  | "price_desc"
+  | "title_asc"
+  | "rating_desc";
 
 interface MyBooksClientProps {
   locale: Locale;
@@ -62,6 +71,11 @@ export function MyBooksClient({ locale, dict }: MyBooksClientProps) {
 
   const [statusFilter, setStatusFilter] = useState<"all" | BookStatus>("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [sortBy, setSortBy] = useState<SortOption>("newest");
+  const [authorFilter, setAuthorFilter] = useState("");
+  const [languageFilter, setLanguageFilter] = useState<"all" | Exclude<BookLanguage, "">>("all");
+  const [storeFilter, setStoreFilter] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [canInstallPwa, setCanInstallPwa] = useState(false);
@@ -77,17 +91,93 @@ export function MyBooksClient({ locale, dict }: MyBooksClientProps) {
     });
   }, []);
 
+  const uniqueAuthors = useMemo(() => {
+    const set = new Set<string>();
+    for (const b of books) {
+      const a = b.author.trim();
+      if (a) set.add(a);
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [books]);
+
+  const uniqueStores = useMemo(() => {
+    const set = new Set<string>();
+    for (const b of books) {
+      const s = b.store.trim();
+      if (s) set.add(s);
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [books]);
+
+  const activeFilterCount =
+    (sortBy !== "newest" ? 1 : 0) +
+    (authorFilter ? 1 : 0) +
+    (languageFilter !== "all" ? 1 : 0) +
+    (storeFilter ? 1 : 0);
+
+  const hasSearchOrAdvancedFilters =
+    Boolean(searchQuery.trim()) || activeFilterCount > 0;
+
+  function resetAdvancedFilters() {
+    setSortBy("newest");
+    setAuthorFilter("");
+    setLanguageFilter("all");
+    setStoreFilter("");
+  }
+
   const filteredBooks = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return books.filter((book) => {
+    const list = books.filter((book) => {
       if (statusFilter !== "all" && book.status !== statusFilter) return false;
+      if (authorFilter && book.author.trim() !== authorFilter) return false;
+      if (languageFilter !== "all" && book.language !== languageFilter) {
+        return false;
+      }
+      if (storeFilter && book.store.trim() !== storeFilter) return false;
       if (!q) return true;
       return (
         book.title.toLowerCase().includes(q) ||
         book.author.toLowerCase().includes(q)
       );
     });
-  }, [books, statusFilter, searchQuery]);
+
+    if (sortBy === "newest") return list;
+
+    return [...list].sort((a, b) => {
+      if (sortBy === "price_asc") {
+        if (a.priceIdr == null && b.priceIdr == null) return 0;
+        if (a.priceIdr == null) return 1;
+        if (b.priceIdr == null) return -1;
+        return a.priceIdr - b.priceIdr;
+      }
+      if (sortBy === "price_desc") {
+        if (a.priceIdr == null && b.priceIdr == null) return 0;
+        if (a.priceIdr == null) return 1;
+        if (b.priceIdr == null) return -1;
+        return b.priceIdr - a.priceIdr;
+      }
+      if (sortBy === "title_asc") {
+        return a.title.localeCompare(b.title);
+      }
+      if (sortBy === "rating_desc") {
+        const ra = a.rating ?? null;
+        const rb = b.rating ?? null;
+        if (ra == null && rb == null) return 0;
+        if (ra == null) return 1;
+        if (rb == null) return -1;
+        return rb - ra;
+      }
+      return 0;
+    });
+  }, [
+    books,
+    statusFilter,
+    searchQuery,
+    authorFilter,
+    languageFilter,
+    storeFilter,
+    sortBy,
+  ]);
 
   async function handleImportChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -184,21 +274,148 @@ export function MyBooksClient({ locale, dict }: MyBooksClientProps) {
         </div>
       )}
 
-      {/* Search Box */}
-      <label className="w-full relative flex items-center">
-        <span className="sr-only">{dict.books.searchPlaceholder}</span>
-        <Search
-          className="w-5 h-5 text-light-on-surface-variant dark:text-dark-on-surface-variant absolute left-3.5 pointer-events-none"
-          aria-hidden="true"
-        />
-        <input
-          type="search"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder={dict.books.searchPlaceholder}
-          className="w-full min-h-[48px] pl-11 pr-4 py-2.5 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant text-base focus:outline-none focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary"
-        />
-      </label>
+      {/* Search Box + Collapsible Filter Toggle */}
+      <div className="flex flex-col gap-2.5">
+        <div className="flex items-center gap-2">
+          <label className="flex-1 min-w-0 relative flex items-center">
+            <span className="sr-only">{dict.books.searchPlaceholder}</span>
+            <Search
+              className="w-5 h-5 text-light-on-surface-variant dark:text-dark-on-surface-variant absolute left-3.5 pointer-events-none"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={dict.books.searchPlaceholder}
+              className="w-full min-h-[48px] pl-11 pr-4 py-2.5 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant text-base focus:outline-none focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary"
+            />
+          </label>
+
+          <button
+            type="button"
+            onClick={() => setFiltersOpen((prev) => !prev)}
+            aria-expanded={filtersOpen}
+            aria-label={dict.books.filterToggle}
+            title={dict.books.filterToggle}
+            className={`relative inline-flex items-center justify-center min-w-[48px] h-[48px] px-3 rounded-xl border transition-colors shrink-0 ${
+              filtersOpen || activeFilterCount > 0
+                ? "bg-light-primary-container dark:bg-dark-primary-container border-light-primary dark:border-dark-primary text-light-on-primary-container dark:text-dark-on-primary-container"
+                : "bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container"
+            }`}
+          >
+            <SlidersHorizontal className="w-5 h-5" aria-hidden="true" />
+            {activeFilterCount > 0 && (
+              <span className="ml-1.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary text-[11px] font-bold leading-none">
+                {activeFilterCount}
+              </span>
+            )}
+          </button>
+        </div>
+
+        {filtersOpen && (
+          <div className="p-3.5 rounded-2xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-3">
+            <div className="grid grid-cols-2 gap-2.5">
+              <label className="flex flex-col gap-1">
+                <span className="text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  {dict.books.sortBy}
+                </span>
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as SortOption)}
+                  className="w-full min-h-[40px] px-2.5 py-1.5 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-sm text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:border-light-primary dark:focus:border-dark-primary"
+                >
+                  <option value="newest">{dict.books.sortOptions.newest}</option>
+                  <option value="price_asc">{dict.books.sortOptions.price_asc}</option>
+                  <option value="price_desc">{dict.books.sortOptions.price_desc}</option>
+                  <option value="title_asc">{dict.books.sortOptions.title_asc}</option>
+                  <option value="rating_desc">{dict.books.sortOptions.rating_desc}</option>
+                </select>
+              </label>
+
+              <label className="flex flex-col gap-1">
+                <span className="text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  {dict.books.filterAuthor}
+                </span>
+                <select
+                  value={authorFilter}
+                  onChange={(e) => setAuthorFilter(e.target.value)}
+                  className="w-full min-h-[40px] px-2.5 py-1.5 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-sm text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:border-light-primary dark:focus:border-dark-primary"
+                >
+                  <option value="">{dict.books.allAuthors}</option>
+                  {uniqueAuthors.map((author) => (
+                    <option key={author} value={author}>
+                      {author}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5 items-end">
+              <label className="flex flex-col gap-1">
+                <span className="text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  {dict.books.filterStore}
+                </span>
+                <select
+                  value={storeFilter}
+                  onChange={(e) => setStoreFilter(e.target.value)}
+                  className="w-full min-h-[40px] px-2.5 py-1.5 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-sm text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:border-light-primary dark:focus:border-dark-primary"
+                >
+                  <option value="">{dict.books.allStores}</option>
+                  {uniqueStores.map((store) => (
+                    <option key={store} value={store}>
+                      {store}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <div className="flex flex-col gap-1">
+                <span className="text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  {dict.books.filterLanguage}
+                </span>
+                <div className="flex items-center gap-1.5 min-h-[40px]">
+                  {(
+                    [
+                      { key: "all", label: dict.books.allLanguages },
+                      { key: "id", label: "ID" },
+                      { key: "en", label: "EN" },
+                    ] as const
+                  ).map((opt) => {
+                    const active = languageFilter === opt.key;
+                    return (
+                      <button
+                        key={opt.key}
+                        type="button"
+                        onClick={() => setLanguageFilter(opt.key)}
+                        className={`flex-1 min-h-[40px] px-2 rounded-xl text-xs font-medium border transition-colors ${
+                          active
+                            ? "bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary border-transparent"
+                            : "bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border-light-outline-variant dark:border-dark-outline-variant"
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {activeFilterCount > 0 && (
+              <button
+                type="button"
+                onClick={resetAdvancedFilters}
+                className="self-end inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-light-primary dark:text-dark-primary hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors"
+              >
+                <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{dict.books.resetFilters}</span>
+              </button>
+            )}
+          </div>
+        )}
+      </div>
 
       {/* Tag Filters */}
       <div
@@ -252,11 +469,22 @@ export function MyBooksClient({ locale, dict }: MyBooksClientProps) {
               aria-hidden="true"
             />
             <p className="text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              {searchQuery.trim()
+              {hasSearchOrAdvancedFilters
                 ? dict.books.emptySearch
                 : dict.books.emptyTab}
             </p>
-            {!searchQuery.trim() && (
+            {hasSearchOrAdvancedFilters ? (
+              activeFilterCount > 0 && (
+                <button
+                  type="button"
+                  onClick={resetAdvancedFilters}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface text-sm font-medium border border-light-outline-variant dark:border-dark-outline-variant"
+                >
+                  <RotateCcw className="w-4 h-4" aria-hidden="true" />
+                  <span>{dict.books.resetFilters}</span>
+                </button>
+              )
+            ) : (
               <Link
                 href={`/${locale}/add`}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary text-sm font-medium"
